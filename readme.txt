@@ -1,18 +1,18 @@
-=== Plugin Name ===
+=== Inline Google Spreadsheet Viewer ===
 Contributors: meitar
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=TJLPJYXHSRBEE&lc=US&item_name=Inline%20Google%20Spreadsheet%20Viewer&item_number=Inline%20Google%20Spreadsheet%20Viewer&currency_code=USD&bn=PP%2dDonationsBF%3abtn_donate_SM%2egif%3aNonHosted
 Tags: Google Docs, Google, Spreadsheet, Google Apps Script, Web Apps, shortcode, Chart, data, visualization, infographics, embed, live preview, infoviz, tables, datatables, csv
-Requires at least: 3.5
-Tested up to: 4.3
-Stable tag: 0.9.15
-License: GPLv3
+Requires at least: 4.0
+Tested up to: 5.4
+Stable tag: 0.13.2
+License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Embeds public Google Spreadsheets, Apps Scripts, or CSV files in WordPress posts or pages as HTML tables or interactive charts, and more.
 
 == Description ==
 
-Easily turn data stored in a [Google Spreadsheet](https://sheets.google.com/), [CSV file](https://en.wikipedia.org/wiki/Comma-separated_values), [MySQL database](https://mysql.com/), or the output of a [Google Apps Script](https://www.google.com/script/start/) into a beautiful interactive chart or graph, a sortable and searchable table, or both. Embed live previews of PDF, XLS, DOC, and other file formats supported by the [Google Docs Viewer](https://docs.google.com/viewer). A built-in cache provides extra speed.
+Easily turn data stored in a [Google Spreadsheet](https://sheets.google.com/), [CSV file](https://en.wikipedia.org/wiki/Comma-separated_values), [MySQL database](https://mysql.com/), or the output of a [Google Apps Script](https://www.google.com/script/start/) into a beautiful interactive chart or graph, a sortable and searchable table, or both. Embed live previews of PDF, XLS, DOC, and other file formats supported by the [Google Docs Viewer](https://googlesystem.blogspot.com/2015/02/google-docs-viewer-page-no-longer.html). A built-in cache provides extra speed.
 
 * Update your blog post or page whenever a Google Spreadsheet or CSV file changes.
 * Create beautiful interactive graphs and charts from your Google Spreadsheet or CSV files with ease.
@@ -28,6 +28,27 @@ Paste the URL of your public [Google Spreadsheet](https://support.google.com/doc
 
 If using a Google Spreadsheet, the spreadsheet must be shared using either the "Public on the web" or "Anyone with the link" options [(learn how to share your spreadsheet)](https://support.google.com/drive/?p=visibility_options&hl=en_US). Currently, private Google Spreadsheets or Spreadsheets shared with "Specific people" are not supported. Web Apps must be deployed with the "Anyone, even anonymous" [access permissions](https://developers.google.com/apps-script/guides/web#permissions). CSV files must be available to the public, without the need to log in to the site where they're hosted.
 
+= Getting support =
+
+This document is the only support document for this plugin.
+
+Due the sheer volume of repetitive posts asking questions that have already been answered in this document or by earlier postings on the support forum, I no longer volunteer any of my time to give support to users of this plugin under any circumstances beyond the documentation I have already produced.
+
+In other words:
+
+* Do not email me expecting a reply. I will delete your email.
+* Do not post on the support forum expecting a reply from me. I will not read your posting and will therefore not respond.
+
+There are more than ten years of questions and answers to those questions covering almost every conceivable use case and situation in which this plugin has been used or is likely to ever be used on the support forum that I have been present for. The meager amount of donations I receive for this plugin does not even register against the fathomingly high amount of effort I have put into monitoring support queries for this plugin. Worse, this effort was often in vain because the answers to the questions almost every single person who asked a question was seeking was already answered in this document or in a previous posting already. Enough is enough.
+
+Your *only* options to get support for this plugin are:
+
+* actually read this document, or
+* use the Internet to search for answers previously answered elsewhere, or
+* seek help from someone other than me.
+
+Hopefully, since no one can actually get my support any longer, more of them will do the thing they should have done in the first place and actually read this document, saving everyone involved a lot of time.
+
 = User guide =
 
 You can transform your spreadsheet into an interactive chart or graph, embed documents other than spreadsheets, and customize the HTML of your table using a `[gdoc key=""]` [WordPress shortcode](https://codex.wordpress.org/Shortcode). The only required parameter is `key`, which specifies the document you'd like to retrieve. All additional attributes are optional.
@@ -38,14 +59,6 @@ After saving the appropriate Sharing setting, copy the URL you use to view the G
 
     [gdoc key="https://docs.google.com/spreadsheets/d/ABCDEFG/edit#gid=123456"]
 
-If your spreadsheet uses the "old" Google Spreadsheets, you need to [ensure that your spreadsheet is "Published to the Web"](https://docs.google.com/support/bin/answer.py?hl=en&answer=47134) and you need to copy only the "key" out of the URL. For instance, if the URL of your old Google Spreadsheet is `https://docs.google.com/spreadsheets/pub?key=ABCDEFG`, then your shortcode should look like this:
-
-    [gdoc key="ABCDEFG"]
-
-Use the `gid` attribute to fetch data from a worksheet other than the first one (the one on the far left). For example, to display a worksheet published at `https://spreadsheets.google.com/pub?key=ABCDEFG&gid=4`, use the following shortcode in your WordPress post or page:
-
-    [gdoc key="ABCDEFG" gid="4"]
-
 **CSV files**
 
 Using a CSV file works the same way as Google Spreadsheets. Set the `key` to the URL of the file to display it as an HTML table:
@@ -54,13 +67,13 @@ Using a CSV file works the same way as Google Spreadsheets. Set the `key` to the
 
 **HTML Tables**
 
-Customizing the HTML tables that are produced is easy. For instance, to supply the table's `title`, `summary`, `<caption>`, and a customized `class` value, you can do the following:
+Customizing the HTML tables that are produced is easy. For instance, to supply the table's `title`, `<caption>`, and a customized `class` value, you can do the following:
 
-    [gdoc key="ABCDEFG" class="my-sheet" title="Tooltip text displayed on hover" summary="An example spreadsheet, with a summary."]This is the table's caption.[/gdoc]
+    [gdoc key="ABCDEFG" class="my-sheet" title="Tooltip text displayed on hover"]This is the table's caption.[/gdoc]
 
 The above shortcode will produce HTML that looks something like the following:
 
-    <table id="igsv-ABCDEFG" class="igsv-table my-sheet" title="Tooltip text displayed on hover" summary="An example spreadsheet, with a summary.">
+    <table id="igsv-ABCDEFG" class="igsv-table my-sheet" title="Tooltip text displayed on hover">
         <caption>This is the table's caption.</caption>
         <!-- ...rest of table code using spreadsheet data here... -->
     </table>
@@ -79,18 +92,22 @@ Each table can be customized per-table, using shortcode attributes, or globally 
 
 Data from Google Spreadsheets or CSV files can be graphed in interactive charts. To visualize your data as a chart, add the `chart` attribute to your shortcode and supply a supported chart type. You can make:
 
-* `Area` charts
-* `Bar` charts
-* `Bubble` charts
-* `Candlestick` charts
-* `Column` charts
-* `Combo` charts
-* `Gauge` charts
-* `Histogram` charts
-* `Line` charts
-* `Pie` charts
-* `Scatter` charts
-* `Stepped` area charts
+* [`AnnotatedTimeLine` charts](https://developers.google.com/chart/interactive/docs/gallery/annotatedtimeline)
+* [`Annotation` charts](https://developers.google.com/chart/interactive/docs/gallery/annotationchart)
+* [`Area` charts](https://developers.google.com/chart/interactive/docs/gallery/areachart)
+* [`Bar` charts](https://developers.google.com/chart/interactive/docs/gallery/areachart)
+* [`Bubble` charts](https://developers.google.com/chart/interactive/docs/gallery/bubblechart)
+* [`Candlestick` charts](https://developers.google.com/chart/interactive/docs/gallery/candlestickchart)
+* [`Column` charts](https://developers.google.com/chart/interactive/docs/gallery/columnchart)
+* [`Combo` charts](https://developers.google.com/chart/interactive/docs/gallery/combochart)
+* [`Gauge` charts](https://developers.google.com/chart/interactive/docs/gallery/gauge)
+* [`Geo` charts](https://developers.google.com/chart/interactive/docs/gallery/geochart)
+* [`Histogram` charts](https://developers.google.com/chart/interactive/docs/gallery/histogram)
+* [`Line` charts](https://developers.google.com/chart/interactive/docs/gallery/linechart)
+* [`Pie` charts](https://developers.google.com/chart/interactive/docs/gallery/piechart)
+* [`Scatter` charts](https://developers.google.com/chart/interactive/docs/gallery/scatterchart)
+* [`Stepped` area charts](https://developers.google.com/chart/interactive/docs/gallery/steppedareachart)
+* [`Timeline` charts](https://developers.google.com/chart/interactive/docs/gallery/timeline)
 
 For example, if you have data for a sports league that records the goals each team has scored (where the first column is the team name and the second column is their total goals), you can create a bar chart, with an optional title, from that data using a shortcode like this:
 
@@ -145,6 +162,10 @@ To tweak the way your preview looks, you can use the `width`, `height`, or `styl
 1. Upload the unzipped `inline-google-spreadsheet-viewer` folder to the `/wp-content/plugins/` directory.
 1. Activate the plugin through the 'Plugins' menu in WordPress.
 1. Use the `[gdoc key="ABCDEFG"]` shortcode wherever you'd like to insert the Google Spreadsheet.
+
+= Requirements =
+
+* PHP 5.3 or later is required.
 
 == Frequently Asked Questions ==
 
@@ -254,212 +275,99 @@ See [Other Notes](https://wordpress.org/plugins/inline-google-spreadsheet-viewer
 
 If your `query` includes an angle bracket, such as a less than (`<`) or a greater than (`>`) sign, [WordPress will assume you are trying to write HTML](https://core.trac.wordpress.org/ticket/28564) and strip everything except the first word of your query, resulting in a syntax error. Instead, use the URL-encoded equivalents of these characters (`%3C` and `%3E`, for `<` and `>`, respectively), which WordPress will pass to the plugin unmolested and which the plugin is specifically aware of how to handle correctly.
 
+= How do I remove unneeded stylesheets or JavaScripts that this plugin adds? =
+
+Use the `gdoc_enqueued_front_end_styles` or `gdoc_enqueued_front_end_scripts` filter hooks. For instance, to prevent the plugin from enqueueing the JavaScript file for the Google Charts, use code like the following in your theme's `functions.php` file:
+
+    function igsv_dequeue_google_charts_script ($scripts) {
+        unset($scripts['igsv-gvizcharts']);
+        return $scripts;
+    }
+    add_filter('gdoc_enqueued_front_end_scripts', 'igsv_dequeue_google_charts_script')
+
+See the [Other Notes](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/other_notes/) page for a full list of registered script and stylesheet handles this plugin uses.
+
 == Screenshots ==
 
 1. Use a Google Spreadsheet or create a new one for your WordPress post or page. Make sure the Spreadsheet is "Public on the web." Learn more about [Google Docs sharing settings](https://support.google.com/docs/answer/2494886). If your spreadsheet was created a while ago and still uses an "old" style Google Spreadsheet, [use the "Publish as a webpage" option](https://support.google.com/docs/answer/183965). Make a note of the URL of your Google Spreadsheet's editing page.
 
 2. On-screen help gives you instructions for using the plugin where you need it. Paste the address of your Google Spreadsheet into the `key` parameter of the plugin's shortcode (`[gdoc key="YOUR_SPREADSHEET_URL_HERE"]`), then save your post.
 
-3. By default, Inline Google Spreadsheet Viewer produces a feature-rich HTML table on your site. Sort columns, filter rows, browse long tables by page number, show and hide individual columns, or export the table data in three different formats (CSV, Excel, and PDF). The plugin's ouput includes plenty of CSS and JavaScript hooks for unlimited customizability. Read [the FAQ](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/faq/) for coding details.
+3. By default, Inline Google Spreadsheet Viewer produces a feature-rich HTML table on your site. Sort columns, filter rows, browse long tables by page number, show and hide individual columns, or export the table data in three different formats (CSV, Excel, and PDF). The plugin's ouput includes plenty of CSS and JavaScript hooks for unlimited customizability. Read [the FAQ](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/#faq) for coding details.
 
-4. QuickTags integration lets you embed a spreadsheet with point-and-click ease.
+4. Transform your spreadsheet's data into an interactive graph or chart by adding a single shortcode attribute. More than a dozen chart types are supported, including `Area`, `Bar`, `Column`, `Geo`, `Pie`, `Line`, `Scatter` and more. Every chart can be customized with user-defined colors, opacity, and even 3D effects. There are over 50 configuration options to choose from. See [the FAQ](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/#faq) for a detailed list.
 
-5. Transform your spreadsheet's data into an interactive graph or chart by adding a single shortcode attribute. 11 chart types are supported, including `Area`, `Bar`, `Column`, `Pie`, `Line`, `Scatter` and more. Every chart can be customized with user-defined colors, opacity, and even 3D effects. There are over 50 configuration options to choose from. See [the FAQ](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/faq/) for a detailed list.
+5. Use all the features of the [Google Query Language](https://developers.google.com/chart/interactive/docs/querylanguage) to pinpoint the exact data you want. Over 50 additional configuration options let you customize the exact way your graphs, charts, and tables look.
 
-6. Use all the features of the [Google Query Language](https://developers.google.com/chart/interactive/docs/querylanguage) to pinpoint the exact data you want. Over 50 additional configuration options let you customize the exact way your graphs, charts, and tables look.
-
-7. This screenshot shows an example of what the previous screenshot might output with a given spreadsheet that contains data for the Aliens, Ninjas, Pirates, and Robots teams, and their player's respective points.
+6. This screenshot shows an example of what the previous screenshot might output with a given spreadsheet that contains data for the Aliens, Ninjas, Pirates, and Robots teams, and their player's respective points.
 
 == Change log ==
 
-= Version 0.9.15 =
+= 0.13.2 =
 
-* Add support for Google Charts' `vAxes` configuration option (use the `chart_v_axes` attribute in your shortcode).
+* Maintenance: Update DataTables libraries. No backwards incompatible changes are expected.
 
-= Version 0.9.14 =
+= 0.13.1 =
 
-* [Usability](https://wordpress.org/support/topic/pages-126): Show built-in help tabs on all post types, not just the Post type.
+* Enhancement: New `csv_headers` shortcode attribute adds support for Google Sheet Query Language HTTP endpoint `headers` parameter. Using `csv_headers=1` in your shortcode may help if you find headers exported from a Google Sheet are missing.
 
-= Version 0.9.13 =
+= 0.13.0 =
 
-* Bugfix: Fix bug wherein a lack of a `buttons` member in the DataTables defaults object caused a JavaScript error.
+* Compatibility: Officially support WordPress 5.x and the Block Editor. This update removes the deprecated QuickTags integration from the Classic Editor and fixes minor author-side rendering bugs on WP 5.x.
+* Bugfix: Protect against "Undefined index" error when a user enters an incomplete `key` value.
 
-= Version 0.9.12 =
+= 0.12.9 =
 
-* Usability: The plugin's settings screen now reports which user roles are SQL-capable.
-* Developer:
-    * Update DataTables library to version 1.10.9.
-    * DataTables extensions have been updated to their current versions.
-    * The `Buttons` extension supercedes the `TableTools` and `ColVis` extensions; the latter two have been removed.
-        * **You may need to visit the plugin's settings screen and rewrite your DataTables defaults object value for the new extension to work.** If you are not sure what defaults you want, simply leave that field blank and press `Save Changes`.
-        * Only modern (HTML5 capable) Web browsers are able to use the buttons, as they no longer use Flash. While a [Flash-based fallback is available](https://datatables.net/extensions/buttons/examples/flash/index.html) to support legacy (IE9 and earlier) browsers, it no longer ships with this plugin.
+* Bugfix: Fix incorrect spacing causing invalid HTML table row markup.
 
-= Version 0.9.11 =
+= 0.12.8 =
 
-* Feature: `Gauge` charts are now fully supported.
+* [Bugfix](https://wordpress.org/support/topic/html-error-fouling-up-css/): Fix invalid HTML output affecting some CSS hooks.
 
-= Version 0.9.10.2 =
+= 0.12.7 =
 
-* Bugfix: The `FixedHeader` and `FixedColumn` DataTables extensions no longer emit HTTP `404` errors.
-* Developer:
-    * Update DataTables library to version 1.10.8.
-    * DataTables extensions have been updated to their current versions.
-    * The `TableTools` and `ColVis` extensions have been *deprecated* in this release. The functionality they provided will be replaced by [the `Buttons`](https://datatables.net/extensions/buttons/) and [the `Select`](https://datatables.net/extensions/select/) extensions in an upcoming release.
+* [Feature](https://github.com/meitar/inline-gdocs-viewer/pull/23): Add HTML IDs to table rows. Thanks, @ThaiWood. :)
+* [Bugfix](https://wordpress.org/support/topic/not-compatible-with-php-7-0-7/): Compatibility with PHP 7.0 and later.
 
-= Version 0.9.10.1 =
+= 0.12.6 =
 
-* Bugfix: Fix an issue where missing DataTables settings caused DataTables enhancements not to load.
+* Update DataTables libraries to current release versions.
+* Minor code cleanup. (Fixes broken links in readme, code style, etc.)
 
-= Version 0.9.10 =
+= 0.12.5 =
 
-* Feature: The "Extras" tab in the `gdoc` QuickTag dialog now allows customizing HTTP transport options including an HTTP `timeout`, the `User-Agent` header, and SSL/TLS verification.
-* Usability: The QuickTags dialog now includes more detailed descriptions of the customization options it exposes.
-* Bugfix: The `gdoc` QuickTag button no longer incorrectly outputs shortcode attributes when multiple attributes are changed from their defaults.
+* [Bugfix](https://wordpress.org/support/topic/chart_legend_position-not-working/): Remove `chart_legend_position` attribute and update the documentation. This should be `chart_legend` with a JSON object attribute value.
 
-= Version 0.9.9.2 =
+= 0.12.4 =
 
-* Feature: Extend support for the DataTables defaults object to include the `colVis` extension. This lets you supply default initialization options that customize the behavior or display of the "Show/Hide Columns" button for all your DataTables-enhanced tables.
+* Enhancement: Google Charts now accept fallback content as part of the shortcode like other options.
+* [Bugfix](https://wordpress.org/support/topic/special-characters-in-mysql-password/): Support URL-encoded MySQL connection strings.
+* Security: MySQL datasources have been hardened, but their HTML IDs have changed. If you have styles or scripts looking for specific HTML IDs, you will need to update those resources to match the newly generated ID values.
 
-= Version 0.9.9.1 =
 
-* Bugfix: Fix bug introduced in last update where spreadsheet URL was improperly built in some cases.
+= 0.12.3 =
 
-= Version 0.9.9 =
+* [Bugfix](https://wordpress.org/support/topic/breaking-the-website-in-div-entry-content/): Fix errors when using MySQL databse access shortcodes.
 
-* Feature: Improved QuickTags button.
-    * The QuickTags dialog box now provides fields for a `query` and `title` attribute value in addition to your datasource's `key`. It also provides a tabbed interface for other HTML integrations and checkboxes for some plugin features (`use_cache` and `linkify`).
-* [Bugfix](https://wordpress.org/support/topic/charts-not-displaying?replies=4#post-7022752): Fix an issue where charts failed to display if their datasource was a Google Spreadsheet and no `query` was used to select columns.
+= 0.12.2 =
 
-= Version 0.9.8.1 =
+* [Feature](https://wordpress.org/support/topic/geochart/): Support [Google GeoCharts](https://developers.google.com/chart/interactive/docs/gallery/geochart) using the `Geo` chart type (`[gdoc key="ABCDEFG" chart="Geo"]`).
+* [Bugfix](https://wordpress.org/support/topic/breaking-the-website-in-div-entry-content/): Exception handling no longer fails to return a human-readable error when using SQL data sources.
 
-* Bugfix: Correct invalid markup when producing HTML tables.
-* Security: Harden plugin against file path disclosure and directory listing attacks. (Don't worry, there is no known active exploit; this is simply a preventative measure.)
+= 0.12.1 =
 
-= Version 0.9.8 =
+* [Bugfix](https://wordpress.org/support/topic/installation-fatal-error-8/): Fix regression during activation.
 
-* Feature: The `chart` attribute can now be used with CSV `key`s. This means you can make a Google Chart out of the data in any CSV file.
+= 0.12 =
 
-= Version 0.9.7.1 =
+* Automatically force new-style URLs for `key` attribute values that are still using deprecated old-style document IDs.
+* [Bugfix](https://wordpress.org/support/topic/fatal-error-cannot-redeclare-class-numberformatter-in/): Fix collision with class names in some cases. This change requires the use of PHP 5.3 or later.
 
-* [Bugfix](https://wordpress.org/support/topic/update-wiped-out-datatables-defaults-object?replies=6#post-6956998): Fix an issue wherein DataTables defaults, when applied via HTML5 `data-` attributes, were inherited across some DataTables invocations.
+== Upgrade Notice ==
 
-= Version 0.9.7 =
+= 0.13.0 =
 
-* Feature: MySQL databases can now be used as a data source. Use the keyword `wordpress` as the value of the `key` attribute and a valid [MySQL `SELECT` statement](https://dev.mysql.com/doc/refman/5.5/en/select.html) as the value for the `query` attribute to retrieve data from your WordPress database. A MySQL connection URL (like `mysql://user:password@example.com/database`) can be used to connect to remote MySQL servers.
-    * This feature must be enabled by an administrator in the plugin's settings screen before it is available. Even after it's enabled, only users granted the special `gdoc_query_sql_databases` capability can author shortcodes that take advantage of this feature.
-
-= Version 0.9.6.3 =
-
-* Bugfix: Using a custom DataTables defaults object with slashes no longer fails, and the `tableTools` property can now be successfully overridden, too.
-
-= Version 0.9.6.2 =
-
-* [Bugfix](https://wordpress.org/support/topic/datatables-doesnt-load-on-secondary-tabs): Fix an issue where using multiple `gdoc` shortcodes all with the same `key` failed to apply some DataTables-enhanced features to invocations of the shortcode after the first one.
-
-= Version 0.9.6.1 =
-
-* Security: A [Cross-Site Request Forgery (CSRF)](https://www.owasp.org/index.php/Cross-Site_Request_Forgery_%28CSRF%29) vulnerability existed in version 0.9.6 of Inline Google Spreadsheet Viewer that could result in denial of service if an attacker sent specially-crafted HTTP `GET` requests to the site. This patch addresses the issue by adding a [synchronizer token](https://www.owasp.org/index.php/CSRF_Prevention_Cheat_Sheet#General_Recommendation:_Synchronizer_Token_Pattern) to verify that requests originated from the plugin itself. Only version 0.9.6 is known vulnerable, but all users are encouraged to update.
-
-= Version 0.9.6 =
-
-* Feature: The `query` attribute now works with arbitrary CSV inputs. This means you can perform [Google Query Language](https://developers.google.com/chart/interactive/docs/querylanguage) operations on the data in any CSV file.
-* Usability: The `gid` attribute is no longer required when loading non-default worksheets from new Google Sheets. Simply include the full URL (including the `#gid=123456` fragment) as your `key` and the `gid` part will be automatically detected. Old-style Google Spreadsheets still need to explicitly set the `gid` attribute to load a non-default worksheet.
-
-= Version 0.9.5 =
-
-* Feature: Convert any CSV data into a feature-rich HTML table, even if that data is *not* sourced from a Google Spreadsheet or Apps Script output.
-    * This feature works exactly like the standard Google Spreadsheet viewer functions, supporting all the same shortcode attributes and the various DataTables enhancements (but not `query` or `chart`), except it can take any properly formatted CSV file as input. The plugin also detects files served with the `text/csv` HTTP Content-Type header and parses those similarly, so you can supply a web service endpoint that produces CSV output as well as a `.csv` file.
-* Bugfix: Fix an issue where DataTables enhancements were not applied to tables with custom classes unless they were rendered on the same page as a shortcode-invoked table.
-
-= Version 0.9.4 =
-
-* Feature: Per-shortcode configurable [HTTP transport options](https://codex.wordpress.org/HTTP_API). Use the new `http_opts` shortcode attribute to configure an individual shortcode's HTTP behavior. The attribute value is expected to be a JSON object. This is particularly useful in conjunction with the new Google Apps Script Web App integration, allowing you to send `POST` as well as `GET` queries, control script execution blocking, network timeouts, and more. All of WordPress's HTTP API arguments are supported.
-    * For example, if your spreadsheet or Web App response is very large and you have a very slow connection, you can increase the HTTP timeout from the default 5 seconds to 20 seconds with a shortcode like this: `[gdoc key="ABCDEFG" http_opts='{"timeout": 20}']`
-* Developer: The `gdoc_webapp_html` filter now passes a second argument, which is an array of the shortcode's attributes and their values.
-* Bugfix: Fix an issue where GAS Web App requests with more than one URL querystring parameter failed to send the remaining parameters properly encoded.
-
-= Version 0.9.3 =
-
-* Feature: [Google Apps Script Web Apps](https://developers.google.com/apps-script/guides/web) integration. This feature lets you display the output of any public GAS Web App on your WordPress post or page the same way you display a spreadsheet. Instead of a table or chart, however, the output is defined by the Web App itself. This lets you display any arbitrary data you want in any way you want via [Google Apps Script](https://developers.google.com/apps-script/overview) (a kind of web service macro), without necessarily storing that data in a spreadsheet.
-    * To retrieve the output of the Web App, supply its public URL as the `key` of the shortcode, like `[gdoc key="https://script.google.com/macros/s/ABCDEFG/exec"]`
-    * The new `gdoc_webapp_html` filter lets you hook the HTTP response body of the Web App in the same fashion as you might filter `the_content` of a WordPress post.
-
-= Version 0.9.2 =
-
-* Feature: [FixedHeader extension](https://www.datatables.net/extensions/fixedheader/) integration lets you freeze the table header (its `<thead>` element contents), the table footer (`<tfoot>`), left- or right-most column while scrolling vertically or horizontally by supplying a special `class` value.
-    * Use the special `class` value `FixedHeader-top` to freeze the table header, `FixedHeader-bottom` to freeze the table footer, and `FixedHeader-left` or `FixedHeader-right` to freeze the left- or right-most column, respectively.
-    * You can use more than one of the above `class` values for the same table. For instance, to freeze the table header, left, and right column all at once, use a shortcode like `[gdoc key="ABCDEFG" class="FixedHeader-top FixedHeader-left FixedHeader-right"]`.
-
-= Version 0.9.1.3 =
-
-* Bugfix: Fixes an issue where DataTables failed to initialize after first installation unless the Settings page was visited.
-* Tested with WordPress 4.2.
-
-= Version 0.9.1.2 =
-
-* Bugfix: Fix "catchable fatal error" when certain site-wide DataTables defaults are used.
-
-= Version 0.9.1.1 =
-
-* [Bugfix](https://wordpress.org/support/topic/setting-default?replies=2#post-6842799): Treat user-supplied DataTables defaults as JSON. This fixes an issue where user-supplied DataTables defaults were ignored.
-
-= Version 0.9.1 =
-
-* Feature: Apply DataTables enhancements to `<table>`s with arbitrary `class` values anywhere on your blog, not just those created with the `gdoc` shortcode.
-    * Go to the plugin's new settings screen to enter a space-separated list of `class` names that should have DataTables enhancements applied to them. This is useful if you use other plugins that generate HTML tables, or want to write your own HTML tables, and would like to have DataTables's searching, paging, sorting, and other enhancements applied to those tables, too.
-* Feature: Define site-wide DataTables defaults.
-    * The new plugin settings screen includes an advanced configuration option that lets you [supply site-wide DataTables defaults](https://datatables.net/manual/options#Setting-defaults). All DataTables-enhanced tables will use the specified defaults unless a given table overrides the defaults in its shortcode, HTML, or JavaScript initialization. This is useful if you use many tables with non-default settings and want to have one place to make changes to all of them, instead of repeating the non-default settings in each shortcode.
-    * If your tables have changed after updating to this version, **restore the plugin's defaults by visiting the plugin's settings screen and re-saving its options.** (This is sometimes necessary because default settings storage location have been moved around in this release. Sorry about any inconvenience.)
-
-= Version 0.9 =
-
-* Feature: Fully customizable DataTables.
-    * You can now use a huge number of shortcode attributes to customize the features of your DataTables-enhanced tables. All [DataTables Feature, Data, Options, and Columns options groups](https://datatables.net/reference/option/) are supported through an underscore-separated shortcode attribute of a similar name. See [this plugin's FAQ](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/faq/) for details. See this plugin's [Other Notes](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/other_notes/) page for a complete list of shortcode attributes.
-* Developer: Update DataTables library to version 1.10.6.
-
-= Version 0.8.7 =
-
-* Developer: New `gdoc_query` filter lets you hook into the Google visualization API queries supplied in the `query` attribute of the shortcode. Useful for dynamically generating queries for pre-processing, such as `SELECT`ing only rows referencing the current WordPress user by username or other identification.
-
-= Version 0.8.6 =
-
-* Feature: Automatically detect default site language and display some DataTables labels and buttons in that language.
-    * Use the new `lang` attribute to declare that a particular spreadsheet's contents is in a language other than the default. For instance, use `lang="nl-NL"` to declare that a given spreadsheet is in Dutch.
-    * Translations are available for all [DataTables internationalization plugins](https://www.datatables.net/plug-ins/i18n/).
-
-= Version 0.8.5 =
-
-* Feature: DataTables-enhanced tables now include the [Responsive](https://datatables.net/extensions/responsive/) plugin enabled by default. This plugin further improves narrow and liquid layouts by displaying columns that won't fit without scrolling horizontally in a child row instead. If you want to keep the old behavior (horizontal scrolling), add the `no-responsive` `class` to your shortcode, like this: `[gdoc key="ABCDEFG" class="no-responsive"]`
-* Developer: Update [DataTables](https://datatables.net/) libraries to version 1.10.5.
-
-= Version 0.8.4 =
-
-* Developer: Two new plugin [filters](https://codex.wordpress.org/Plugin_API#Filters), `gdoc_table_html` and `gdoc_viewer_html`, allow other plugin or theme authors to customize the output produced by the `gdoc` shortcode. See the [Other Notes](https://wordpress.org/plugins/inline-google-spreadsheet-viewer/other_notes/) page for documentation and implementation notes.
-* [Bugfix](https://wordpress.org/support/topic/bug-and-fix-script-dependencies): Correctly declare JavaScript dependencies.
-
-= Version 0.8.3 =
-
-* [Bugfix](https://wordpress.org/support/topic/how-to-show-cell-line-break): Stricter whitespace checking fixes an issue where space/newline character sequences were unintuitively interpreted.
-
-= Version 0.8.2 =
-
-* Feature: [WordPress Embeds](https://codex.wordpress.org/Embeds) support provides [OEmbed](http://oembed.com/) emulation, so now you don't even need to use a shortcode. In other words, pasting your Spreadsheet's `key` onto its own line is now the equivalent of invoking a shortcode like this: `[gdoc key="https://docs.google.com/spreadsheets/d/ABCDEFG/edit"]` 
-    * This feature is only available for "new" Google Spreadsheets.
-
-= Version 0.8.1 =
-
-* [Bugfix](https://wordpress.org/support/topic/fatal-error-on-loading-table?replies=3): Properly serialize and store responses from Google with mismatched encoding.
-* Bugfix: Properly save and load caches with shortcodes that use the `gid` attribute.
-* Bugfix: Uninstaller correctly clears plugin cache.
-
-= Version 0.8 =
-
-* Feature: Built-in caching. To improve page load speeds, shortcodes whose `key`s output spreadsheet table data will be cached for ten minutes by default.
-    * You can use the new `expire_in` attribute to set a custom cache lifetime (in seconds). For instance, to cache for 1 minute instead of 10, use `[gdoc key="ABCDEFG" expire_in="60"]`
-    * To turn off caching for a specific spreadsheet, set the `use_cache` attribute to `no`, like `[gdoc key="ABCDEFG" use_cache="no"]`. Disabling the cache for a spreadsheet is only recommended for relatively small datasets (under 100 rows or so) that change often, or for debugging purposes.
-    * Changing the `query` in a shortcode will also create a new cache, since a different query may return different data.
-
-Version history has been truncated due to [WordPress.org plugin repository `readme.txt` file length limitations](https://wordpress.org/support/topic/wordpress-plugin-repository-readmetxt-length-limit?replies=1). For [historical change log information](https://plugins.trac.wordpress.org/browser/inline-google-spreadsheet-viewer/tags/0.9.9.1/readme.txt#L272), please refer to the plugin source code repository.
+This is a maintenance and compatibility update that adds support for the Block Editor in WordPress 5.x and higher.
 
 == Other notes ==
 
@@ -471,15 +379,16 @@ This plugin provides one shortcode (`gdoc`) that can do many things through a co
 
 * `key` - Specifies the document to retrieve.
     * **required** Every `gdoc` shortcode must have one and only one `key` attribute. (All other attributes are optional.)
-    * `key` can be one of seven types:
+    * `key` can be one of six types:
         * The fully-qualified URL of a Google Spreadsheet that has been publicly shared, like `[gdoc key="https://docs.google.com/spreadsheets/d/ABCDEFG/htmlview#gid=123456"]`
-        * The document ID of an old-style Google Spreadsheet that has been "Published to the web," like `[gdoc key="ABCDEFG"]`
         * The fully-qualified URL of a Google Apps Script Web App, like `[gdoc key="https://script.google.com/macros/s/ABCDEFG/exec"]`
         * The fully-qualified URL of a CSV file or a web service endpoint that produces CSV data, like `[gdoc key="http://viewportsizes.com/devices.csv"]`
-        * The fully-qualified URL of a document on the Web. PDF, DOC, XLS, and other file formats supported by the [Google Docs Viewer](https://docs.google.com/viewer) will be rendered using the Viewer, like `[gdoc key="http://example.com/my_final_paper.pdf"]`
-        * The keyword `wordpress` to make a SQL query against the current blog's database, like [gdoc key="wordpress" query="SELECT * FROM custom_table"]`
+        * The fully-qualified URL of a document on the Web. PDF, DOC, XLS, and other file formats supported by the [Google Docs Viewer](https://googlesystem.blogspot.com/2015/02/google-docs-viewer-page-no-longer.html) will be rendered using the Viewer, like `[gdoc key="http://example.com/my_final_paper.pdf"]`
+        * The keyword `wordpress` to make a SQL query against the current blog's database, like `[gdoc key="wordpress" query="SELECT * FROM custom_table"]`
         * A MySQL connection URL to make a SQL query against an arbitrary MySQL server, like `[gdoc key="mysql://user:password@server.example.com:12345/database" query="SELECT * FROM custom_table"]`
 * `chart` - Displays Google Sheet data as a chart instead of a table. Valid values are:
+    * `AnnotatedTimeLine`
+    * `Annotation`
     * `Area`
     * `Bar`
     * `Bubble`
@@ -487,29 +396,33 @@ This plugin provides one shortcode (`gdoc`) that can do many things through a co
     * `Column`
     * `Combo`
     * `Gauge`
+    * `Geo`
     * `Histogram`
     * `Line`
     * `Pie`
     * `Scatter`
     * `Stepped`
+    * `Timeline`
 * `class` - An optional custom HTML `class` value or space-separated list of values. The following class names are treated specially:
     * `no-datatables` deactivates all DataTables features.
-    * `no-responsive` deactivates only DataTables' Responsive features.
-    * `FixedHeader` or its synonym, `FixedHeader-top` freezes the table header (its `<thead>` content) to the top of the window while scrolling vertically.
-    * `FixedHeader-bottom` freezes the table footer (its `<tfoot>` content) to the bottom of the window while scrolling vertically.
+    * `no-responsive` deactivates only DataTables' [Responsive](https://datatables.net/extensions/responsive/) features.
+    * `FixedHeader` or its synonym, `FixedHeader-top`, freezes the table header (its `<thead>` content) to the top of the window while scrolling vertically.
+    * `FixedHeader-footer` freezes the table footer (its `<tfoot>` content) to the bottom of the window while scrolling vertically.
     * `FixedHeader-left` or `FixedHeader-right` freezes the left- or right-most column of the table while scrolling horizontally. (You will also need to set `datatables_scroll_x="true"` in your shortcode to enable horizontal scrolling.)
-    * `FixedColumns-left-N` or `FixedColumns-right-N` freezes the left- or right-most `N` columns in the table, respectively.
-* `expire_in` - How long to cache responses from Google for, in seconds. Set to `0` to cache forever. (Default: `600`, which is ten minutes.)
-* `gid` - For old-style Google Spreadsheets, the ID of a worksheet in a Google Spreadsheet to load, other than the first one, like `[gdoc key="ABCDEFG" gid="123"]`. (This attribute is deprecated for new Google Sheets.)
-* `header_rows` - A number specifying how many rows to place in the output's `<thead>` element. (Default: `1`.)
+    * `FixedColumns-left-N` or `FixedColumns-right-N` freezes the left- or right-most `N` columns in the table, respectively. For example, `class="FixedColumns-left-3"` will freeze the three left-most columns.
+* `csv_headers` - Whether or not to include textual headers in Google Sheet CSV exports when using `query` or `chart`. (Default: `0`, which is to exclude them, which is equivalent to the Google default. Use `1` to include them.)
+* `expire_in` - How long to cache responses for, in seconds. Set this to `0` to cache forever. (Default: `600`, which is ten minutes.)
+* `footer_rows` - A number specifying how many trailing rows to place in the output's `<tfoot>` element. (Default: `0`.)
+* `header_cols` - A number specifying how many column cells should be written with `<th>` elements. (Default: `0`.)
+* `header_rows` - A number specifying how many leading rows to place in the output's `<thead>` element. (Default: `1`.)
 * `height` - Height of the containing HTML element. Tables ignore this, use `style` instead. (Default: automatically calculated.)
 * `http_opts` - A JSON string representing options to pass to the [WordPress HTTP API](https://codex.wordpress.org/HTTP_API), like `[gdoc key="ABCDEFG" http_opts='{"method": "POST", "blocking": false, "user-agent": "My Custom User Agent String"}']`.
 * `lang` - The [ISO 639](http://www.iso.org/iso/home/standards/language_codes.htm) language code declaring the human language of the spreadsheet's contents. For instance, use `nl-NL` to declare that content is in Dutch. (Default: your site's [global language setting](https://codex.wordpress.org/WordPress_in_Your_Language).)
 * `linkify` - Whether or not to automatically turn URLs, email addresses, and so on, into clickable links. Set to `no` to disable this behavior. (Default: `true`.)
 * `query` - A [Google Query Language](https://developers.google.com/chart/interactive/docs/querylanguage#Language_Syntax) query if the data source is a Google Spreadsheet or CSV file, or a SQL `SELECT` statement if the data source is a MySQL database. *Note:* Arrow bracktets (`<` and `>`) in queries must be URL-encoded (`%3C` and `%3E`, respectively) to avoid confusing the WordPress HTML parser. (Default: none.)
-* `strip` - The number of leading rows to omit from the resulting HTML table. (Default: `0`.)
+* `strip` - The number of leading data source rows to omit from the resulting HTML table. (Default: `0`.)
 * `style` - An inline CSS rule applied to the containing HTML element. For example, to set a fixed height on a table, use `[gdoc key="ABCDEFG" style="height: 480px;"]`. (Default: none.)
-* `summary` - A brief description of the information displayed for the `summary` attribute of the resulting HTML `<table>`. (Default: `Google Spreadsheet`.)
+* `summary` - A brief description of the information displayed for [the `summary` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table#attr-summary) of the resulting HTML `<table>`. Web pages written in HTML5 should not use this; use a table caption instead. (Default: none.)
 * `title` - An optional title for your data visualization or table. This is usually displayed in Web browsers as a tooltip when a user hovers over the table or is shown as the headline of a chart. (Default: none.)
 * `use_cache` - Whether or not to cache spreadsheet data. Set this to `no` to disable caching for that shortcode invocation. (Default: `true`.)
 * `width` - Width of the containing HTML element. Tables ignore this, use `style` instead. (Default: `100%`.)
@@ -520,10 +433,15 @@ To use chart customization options, you must also choose a chart type by includi
 
 The **complete list of attributes for configurable chart options** is below. Refer to [Google's Chart Gallery documentation](https://google-developers.appspot.com/chart/interactive/docs/gallery) for the type of chart you are using to learn more about which chart types support which chart options.
 
+* `chart_aggregation_target`
+* `chart_all_values_suffix`
+* `chart_allow_html`
+* `chart_allow_redraw`
 * `chart_animation`
 * `chart_annotations`
-* `chart_aggregation_target`
+* `chart_annotations_width`
 * `chart_area_opacity`
+* `chart_avoid_overlapping_grid_lines`
 * `chart_axis_titles_position`
 * `chart_background_color`
 * `chart_bars`
@@ -535,9 +453,24 @@ The **complete list of attributes for configurable chart options** is below. Ref
 * `chart_crosshair`
 * `chart_curve_type`
 * `chart_data_opacity`
+* `chart_dataless_region_color`
+* `chart_date_format`
+* `chart_default_color`
 * `chart_dimensions`
+* `chart_display_annotations`
+* `chart_display_annotations_filter`
+* `chart_display_date_bar_separator`
+* `chart_display_exact_values`
+* `chart_display_legend_dots`
+* `chart_display_legend_values`
+* `chart_display_mode`
+* `chart_display_range_selector`
+* `chart_display_zoom_buttons`
+* `chart_domain`
 * `chart_enable_interactivity`
+* `chart_enable_region_interactivity`
 * `chart_explorer`
+* `chart_fill`
 * `chart_focus_target`
 * `chart_font_name`
 * `chart_font_size`
@@ -548,14 +481,19 @@ The **complete list of attributes for configurable chart options** is below. Ref
 * `chart_h_axes`
 * `chart_h_axis`
 * `chart_height`
+* `chart_highlight_dot`
 * `chart_interpolate_nulls`
 * `chart_is_stacked`
+* `chart_keep_aspect_ratio`
 * `chart_legend`
 * `chart_line_width`
+* `chart_magnifying_glass`
 * `chart_major_ticks`
+* `chart_marker_opacity`
 * `chart_max`
 * `chart_min`
 * `chart_minor_ticks`
+* `chart_number_formats`
 * `chart_orientation`
 * `chart_pie_hole`
 * `chart_pie_residue_slice_color`
@@ -569,13 +507,21 @@ The **complete list of attributes for configurable chart options** is below. Ref
 * `chart_red_color`
 * `chart_red_from`
 * `chart_red_to`
+* `chart_region`
+* `chart_resolution`
 * `chart_reverse_categories`
+* `chart_scale_columns`
+* `chart_scale_format`
+* `chart_scale_type`
 * `chart_selection_mode`
 * `chart_series`
 * `chart_size_axis`
 * `chart_slice_visibility_threshold`
 * `chart_slices`
+* `chart_table`
 * `chart_theme`
+* `chart_thickness`
+* `chart_timeline`
 * `chart_title_position`
 * `chart_title_text_style`
 * `chart_tooltip`
@@ -583,9 +529,12 @@ The **complete list of attributes for configurable chart options** is below. Ref
 * `chart_v_axes`
 * `chart_v_axis`
 * `chart_width`
+* `chart_wmode`
 * `chart_yellow_color`
 * `chart_yellow_from`
 * `chart_yellow_to`
+* `chart_zoom_end_time`
+* `chart_zoom_start_time`
 
 = DataTables customization options =
 
@@ -643,11 +592,44 @@ This section documents hooks that the plugin implements. Developers of other plu
 
 == Filters ==
 
-* `gdoc_table_html` - Filters the Google Spreadsheet data after it has been converted to an HTML `<table>` element. Some notes about this filter:
-    * The most common use for this filter is to use [`html_entity_decode()`](https://php.net/html-entity-decode) to allow the data source to include raw HTML that will be displayed. This is considered a potential security risk and so is not recommended unless you are absolutely sure you need this functionality. In the majority of cases where users assume they need this functionality, it turns out there are other, more preferable alternatives, despite its convenience.
-    * Another related use case for this filter is to allow [WordPress shortcodes](https://codex.wordpress.org/Shortcode) that are present in the data source to be evaluated at runtime. See [this thread](https://wordpress.org/support/topic/using-filter-hooks-1) for a brief discussion of that use case. However, this can also be problematic and is not recommended unless you are certain the shortcodes being used will not cause issues like invalid and broken markup, since most shortcode functions do not expect to be inside of an HTML `<table>`.
-    * This filter runs immediately after HTML conversion is complete, but *before* that HTML is processed through the [`make_clickable()`](https://codex.wordpress.org/Function_Reference/make_clickable) function. This means that the value of the `linkify` shortcode attribute will affect the ultimate output of the shortcode invocation regardless of your filter function, and also means you should not call `make_clickable()` yourself.
-* `gdoc_viewer_html` - Same as above, but applied to the `<iframe>` that loads the [Google Docs Viewer](https://docs.google.com/viewer). Use this filter to, for intance, customize the fallback content in the case that the user's browser does not support `<iframe>` elements.
-* `gdoc_webapp_html` - Same as above, but applied to the HTTP response body of the [Google Apps Script Web App](https://developers.google.com/apps-script/guides/web). Use this filter to, for intance, customize the content returned by your GAS Web App similarly to how you might filter `the_content` of a WordPress post. The first argument is the HTTP response body of the request. The second argument is an array of all the attributes and their values passed to the current invocation of the shortcode.
-* `gdoc_query` - Filters the Google Visualization API query language query. The first argument is the string supplied to the `query` attribute, or `false` if no query was supplied. The second argument is an array of all the attributes and their values passed to the current invocation of the shortcode.
-    * A common use case for this filter is to query a Google Spreadsheet using dynamically generated content, such as the email address or username of a logged-in user.
+* `gdoc_table_html` - Filters the datasource's data after it has been converted to an HTML `<table>` element.
+    * The most common use for this filter is to use [`html_entity_decode()`](https://php.net/html-entity-decode) to allow the data source to include raw HTML that will be displayed, so that spreadsheet cells that reference images such as `<img src="https://example.com/my-image.png" alt="" />` will show up. However, if the datasource is editable by a malicious user, this is easily abused and is considered a security risk. The author strongly advises caution here and suggests you do not do this unless you are absolutely sure you need this functionality. A much safer technique is to include only the filename of an image in the original datasource (`my-image.png`) and then write your filter function to append the value of the cell's data to a base URL so that you can control the source of embedded objects in your HTML pages. Security vulnerabilities are serious, so please make use of the [WordPress support forums](https://wordpress.org/support/forums/) if you are unsure whether your code is safe.
+    * Another related use case for this filter is to allow [WordPress shortcodes](https://codex.wordpress.org/Shortcode) that are present in the data source to be evaluated at runtime. See [this thread](https://wordpress.org/support/topic/using-filter-hooks-1) for a brief discussion of that use case. However, this can also be problematic and is not recommended unless you are certain the shortcodes being used will not cause issues like broken pages, since most shortcode functions do not expect to be inside of an HTML `<table>`.
+    * This filter runs immediately after HTML conversion is complete, but *before* that HTML is processed through the [`make_clickable()`](https://codex.wordpress.org/Function_Reference/make_clickable) function. This means that the value of the `linkify` shortcode attribute will affect the ultimate output of the shortcode invocation regardless of your filter function, and also means you should *not* call `make_clickable()` yourself.
+* `gdoc_viewer_html` - Same as above, but applied to the `<iframe>` that loads the [Google Docs Viewer](https://googlesystem.blogspot.com/2015/02/google-docs-viewer-page-no-longer.html). Use this filter to, for intance, customize the fallback content in the case that the user's browser does not support `<iframe>` elements.
+* `gdoc_webapp_html` - Same as above, but applied to the HTTP response body of the [Google Apps Script Web App](https://developers.google.com/apps-script/guides/web). Use this filter to, for intance, customize the content returned by your GAS Web App similarly to how you might [filter `the_content`](https://developer.wordpress.org/reference/hooks/the_content/) of a WordPress post. The first argument is the HTTP response body of the request. The second argument is an array of all the attributes and their values passed to the current invocation of the shortcode.
+* `gdoc_query` - Filters the query language query. The first argument is the string supplied to the `query` attribute, or `false` if no query was supplied. The second argument is an array of all the attributes and their values passed to the current invocation of the shortcode.
+    * A common use case for this filter is to query a datasource such as a Google Spreadsheet using dynamically generated content, like the email address or username of the current user.
+* `gdoc_enqueued_front_end_styles` - An array in the form `$handle => array(...)` representing parameters to pass to [`wp_enqueue_style()`](https://developer.wordpress.org/reference/functions/wp_enqueue_style/). This filter lets you [`unset()`](https://secure.php.net/unset) stylesheets to prevent the plugin from enqueueing them. Use this to tweak your site's performance by removing any stylesheets you know you will not need.
+* `gdoc_enqueued_front_end_scripts` - An array in the form `$handle => array(...)` representing parameters to pass to [`wp_enqueue_script()`](https://developer.wordpress.org/reference/functions/wp_enqueue_script/). This filter lets you [`unset()`](https://secure.php.net/unset) JavaScript scripts to prevent the plugin from enqueuing them. Use this to tweak your site's performance by removing any scripts you know you will not need.
+
+== Registered script and stylesheet handles ==
+
+This plugin unconditionally loads numerous scripts in order to make it possible to enhance statically-defined tables (i.e., tables not generated automatically from a remote datasource). For performance reasons, some site administrators prefer not to load these scripts on all pages, so they can selectively dequeue any script or stylesheet this plugin adds by using the `gdoc_enqueued_front_end_*` filters to remove the scripts with the associated handle. The registered handles are listed here.
+
+**Scripts**
+
+* `jquery-datatables`
+* `datatables-buttons`
+* `datatables-buttons-colvis`
+* `datatables-buttons-print`
+* `pdfmake`
+* `pdfmake-fonts`
+* `jszip`
+* `datatables-buttons-html5`
+* `datatables-select`
+* `datatables-fixedheader`
+* `datatables-fixedcolumns`
+* `datatables-responsive`
+* `igsv-datatables`
+* `google-ajax-api`
+* `igsv-gvizcharts`
+
+**Stylesheets**
+
+* `jquery-datatables`
+* `datatables-buttons`
+* `datatables-select`
+* `datatables-fixedheader`
+* `datatables-fixedcolumns`
+* `datatables-responsive`

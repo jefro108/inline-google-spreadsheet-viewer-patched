@@ -1,3 +1,14 @@
+/**
+ * Inline Google Spreadsheet Viewer's DataTables integrations.
+ *
+ * @file Loads and applies DataTables to any tables on the page.
+ * @license GPL-3.0
+ * @author Meitar Moscovitz <meitarm+wordpress@gmail.com>
+ * @copyright Copyright 2017 by Meitar "maymay" Moscovitz
+ */
+
+(function () { // start immediately-invoked function expresion (IIFE)
+
 // DataTables
 jQuery(document).ready(function () {
     // Set/load defaults.
@@ -26,7 +37,7 @@ jQuery(document).ready(function () {
         var x;
         if (table.is('.FixedHeader')) {
             new jQuery.fn.dataTable.FixedHeader(table);
-        } else if (x = this.className.match(/FixedHeader-(top|right|bottom|left)/g)) {
+        } else if (x = this.className.match(/FixedHeader-(top|right|footer|left)/g)) {
             for (var i = 0; i < x.length; i++) {
                 var side = x[i].split('-')[1];
                 var fheader_opts = {};
@@ -53,3 +64,5 @@ jQuery(document).ready(function () {
         }
     });
 });
+
+})(); // end IIFE

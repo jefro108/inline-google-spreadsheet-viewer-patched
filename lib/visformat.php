@@ -1,4 +1,5 @@
 <?php
+namespace WP_IGSV;
 /***********************************************************************
     Copyright 2008-2009 Mark Williams
 
@@ -195,7 +196,7 @@ class NumberFormatter {
             $format = $this->pos_format;
         }
 
-        if ($format['multiplier']) {
+        if (!empty($format['multiplier'])) {
           $number *= $format['multiplier'];
         }
         if ($format[2]) {
@@ -255,9 +256,9 @@ class NumberFormatter {
                 if ($exp >= $len) {
                     $intval = str_pad($intval, $exp, "0");
                 } else if ($exp < 0) {
-                    $intval = "0." + str_pad("", -$exp, "0").$intval;
+                    $intval = "0." . str_pad("", -$exp, "0") . $intval;
                 } else {
-                    $intval = substr($intval, 0, $exp).".".substr($intval, $exp);
+                    $intval = substr($intval, 0, $exp) . "." . substr($intval, $exp);
                 }
                 $s = $intval;
             }
@@ -270,8 +271,8 @@ class NumberFormatter {
             $s = sprintf("%.{$max_flt}F", $number);
             $d = strpos($s, ".");
             if ($d === FALSE) $d = strlen($s);
-            if ($d < min_int) {
-                $s = str_pad("", $min_int - $d, "0").$s;
+            if ($d < $min_int) {
+                $s = str_pad("", $min_int - $d, "0") . $s;
             }
             while (substr($s, -1) == "0" && strlen($s)-$d-1 > $min_flt) {
                 $s = substr($s, 0, -1);
@@ -321,6 +322,7 @@ class NumberFormatter {
 
         return $s;
     }
+
 };
 
 class DateFormatter {
@@ -337,8 +339,8 @@ class DateFormatter {
             $format = $matches[2];
         }
         $this->format = $format;
-        $this->timezone = new DateTimeZone($tz);
-        $date = new DateTime("", $this->timezone);
+        $this->timezone = new \DateTimeZone($tz);
+        $date = new \DateTime("", $this->timezone);
         $this->gmt_offset = $this->timezone->getOffset($date);
         $abbrev = timezone_abbreviations_list();
         $this->abbrev = $tz;
@@ -393,7 +395,7 @@ class DateFormatter {
     private function convert($date, $char, $count)
     {
         $pat = "";
-        if ($char === -1) return;
+        if ($char === -1) return "";
 
         switch ($char) {
         case 'G': //        era designator          (Text)              AD
@@ -402,7 +404,7 @@ class DateFormatter {
             $pat = $count == 2 ? "%y" : "%Y"; 
             break;
         case 'M': //        month in year           (Text & Number)     July & 07
-            $pat = $count >= 3 ? $count >= 4 ? "%B" : "%b" : "%m";
+            $pat = $count >= 3 ? ($count >= 4 ? "%B" : "%b") : "%m";
             break;
         case 'd': //        day in month            (Number)            10
             $pat = "%d";
@@ -432,33 +434,33 @@ class DateFormatter {
             $pat = $count >= 4 ? "%A" : "%a";
             break;
         case 'e': //*       day of week (local 1~7) (Text & Number)     Tuesday & 2
-            $pat = $count >= 3 ? $count >= 4 ? "%A" : "%a" : "%d";
+            $pat = $count >= 3 ? ($count >= 4 ? "%A" : "%a") : "%d";
             break;
         case 'D': //        day in year             (Number)            189
             $pat = "%j";
             break;
         case 'F': //        day of week in month    (Number)            2 (2nd Wed in July)
-            $mday = intval(gmstrftime("%d", $date));
+            $mday = intval(gmdate("d", (int)$date));
             $pat = (string)intval(($mday + 6) / 7);
             break;
         case 'w': //        week in year            (Number)            27
             $pat = "%V";
             break;
         case 'W': //        week in month           (Number)            2
-            $mday = intval(gmstrftime("%d", $date));
-            $wday = intval(gmstrftime("%w", $date));
+            $mday = intval(gmdate("d", (int)$date));
+            $wday = intval(gmdate("w", (int)$date));
             $pat = (string)intval(($mday - $wday) / 7);
             break;
         case 'a': //        am/pm marker            (Text)              PM
             $pat = "%p";
             break;
         case 'k': //        hour in day (1~24)      (Number)            24
-            $hour = intval(gmstrftime("%H", $date));
+            $hour = intval(gmdate("H", (int)$date));
             if (!$hour) $hour = 24;
             $pat = (string)$hour;
             break;
         case 'K': //        hour in am/pm (0~11)    (Number)            0
-            $hour = intval(gmstrftime("%I", $date));
+            $hour = intval(gmdate("I", (int)$date));
             if ($hour == 12) $hour = 0;
             $pat = (string)$hour;
             break;
@@ -476,15 +478,25 @@ class DateFormatter {
             $pat = preg_replace("%^(.*)/(.*)$%", "$1 ($2)", $pat);
             break;
         }
-        if (substr($pat,0,1) == "%") {
-            $lsave = setlocale(LC_ALL, "0");
-            setlocale(LC_ALL, $this->locale);
-            $pat = gmstrftime($pat, $date);
-            setlocale(LC_ALL, $lsave);
+        if (substr($pat, 0, 1) == "%") {
+            $map = array(
+                '%y' => 'y', '%Y' => 'Y',
+                '%B' => 'F', '%b' => 'M', '%m' => 'm',
+                '%d' => 'd', '%I' => 'h', '%H' => 'H',
+                '%M' => 'i', '%S' => 's',
+                '%A' => 'l', '%a' => 'D',
+                '%j' => 'z', '%V' => 'W', '%p' => 'A'
+            );
+            $fmt_char = isset($map[$pat]) ? $map[$pat] : '';
+            if ($fmt_char === 'z') {
+                $pat = str_pad((string)(intval(gmdate('z', (int)$date)) + 1), 3, '0', STR_PAD_LEFT);
+            } elseif ($fmt_char !== '') {
+                $pat = gmdate($fmt_char, (int)$date);
+            }
         }
         $len = strlen($pat);
         if ($len < $count) {
-            if (strpos("0123456789", substr($pat,0,1)) !== FALSE) {
+            if (strpos("0123456789", substr($pat, 0, 1)) !== FALSE) {
                 $pat = str_pad($pat, $count, "0", STR_PAD_LEFT);
             } else {
                 $pat = str_pad($pat, $count, " ");

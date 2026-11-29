@@ -1,4 +1,5 @@
 <?php
+namespace WP_IGSV;
 /***********************************************************************
     Copyright 2008-2009 Mark Williams
 
@@ -77,9 +78,11 @@ abstract class vistable {
             }
         }
 
-        if (get_magic_quotes_gpc()) {
-            $tq = stripslashes($tq);
-        }
+        // Old code
+        //if (get_magic_quotes_gpc()) { $data = stripslashes($data); }
+
+        // New PHP 8 fix
+        if (false) { $data = stripslashes($data); } 
         
         $this->debug = $extra && $extra['debug'];
 
@@ -88,8 +91,8 @@ abstract class vistable {
         $this->tz = $tz;
         $this->locale = $locale;
 
-        $timezone = new DateTimeZone($tz);
-        $date = new DateTime("", $timezone);
+        $timezone = new \DateTimeZone($tz);
+        $date = new \DateTime("", $timezone);
         $this->gmt_offset = $timezone->getOffset($date);
     }
 
@@ -164,9 +167,11 @@ abstract class vistable {
             case 'date':
             case 'datetime':
             case 'timeofday':
-                return "'".mysql_real_escape_string($v)."'";
+                global $wpdb;
+                $escaped = isset($wpdb) ? $wpdb->_real_escape($v) : addslashes($v);
+                return "'" . $escaped . "'";
             case 'number':
-                return $v;
+                return is_numeric($v) ? $v : 0;
             }
             break;
         case OPERATOR:
@@ -792,27 +797,18 @@ abstract class vistable {
         $out = "";
         switch ($outfmt) {
         case 'json':
-            header('Content-type: text/plain; charset="UTF-8"');
+            header('Content-type: application/javascript; charset="UTF-8"');
+            header('X-Content-Type-Options: nosniff');
+
+            $handler = $this->params['responseHandler'];
+            if (!preg_match('/^[a-zA-Z_$][a-zA-Z0-9_$.]*$/', $handler)) {
+                $handler = 'google.visualization.Query.setResponse';
+            }
 
             $out = json_encode($this->response);
             $out = preg_replace('/"(new Date\(.*?\))"/', "$1", $out);
             $out = preg_replace('/([\{,])"([A-Za-z_][A-Za-z0-9_]*)"/', "$1$2", $out);
-            $out = $this->params['responseHandler']."($out);\n";
-            break;
-        case 'csv':
-            if (isset($this->params['outFileName'])) {
-                header('Content-type: text/csv; charset="UTF-8"');
-                header('Content-disposition: attachment; filename='.$this->params['outFileName']);
-            } else {
-                header('Content-type: text/plain; charset="UTF-8"');
-            }
-
-            if ($table) {
-                $out = self::csv_row($table['cols'], "label");
-                foreach ($table['rows'] as $row) {
-                    $out .= self::csv_row($row['c'], 'f');
-                }
-            }
+            $out = $handler . "($out);\n";
             break;
         case 'html':
             header('Content-type: text/html; charset="UTF-8"');
@@ -969,14 +965,16 @@ abstract class vistable {
 
     private static function html_diagnostic($diagnostics, $color)
     {
+        $safe_color = htmlspecialchars($color, ENT_QUOTES, "UTF-8");
         $out = "";
         foreach ($diagnostics as $diag) {
-            $out .= "<tr style='background-color: $color'>";
-            $out .= "<td>{$diag['reason']}</td>";
-            $msg = isset($diag['message']) ? $diag['message'] : "&nbsp;";
-            $out .= "<td>$msg</td>";
-            $msg = isset($diag['detailed_message']) ? $diag['detailed_message'] : "&nbsp;";
-            $out .= "<td>$msg</td>";
+            $reason = htmlspecialchars($diag['reason'] ?? '', ENT_QUOTES, "UTF-8");
+            $msg = isset($diag['message']) ? htmlspecialchars($diag['message'], ENT_QUOTES, "UTF-8") : "&nbsp;";
+            $det = isset($diag['detailed_message']) ? htmlspecialchars($diag['detailed_message'], ENT_QUOTES, "UTF-8") : "&nbsp;";
+            $out .= "<tr style='background-color: {$safe_color}'>";
+            $out .= "<td>{$reason}</td>";
+            $out .= "<td>{$msg}</td>";
+            $out .= "<td>{$det}</td>";
             $out .= "</tr>";
         }
         return $out;
@@ -1016,12 +1014,13 @@ class mysql_vistable extends vistable {
         
     public function setup_database($tables, $fields, $where)
     {
-        $this->tables = $tables;
+        global $wpdb;
+        $this->tables = preg_replace('/[^a-zA-Z0-9_.,` ]/', '', $tables);
         $this->fields = $fields;
         $this->where = $where;
 
         $q = "SELECT";
-        $fields = array();
+        $select_fields = array();
         foreach ($this->fields as $key => $value) {
             $f = "";
             $sql_field = NULL;
@@ -1040,28 +1039,28 @@ class mysql_vistable extends vistable {
                 $this->fields[$key] = array(TYPE=>SIMPLE, VALUE=>$key);
             }
             if ($sql_field) {
-                $f .= " $sql_field AS";
+                $f .= " " . esc_sql($sql_field) . " AS";
                 $this->fields[$key]["sql_field"] = $sql_field;
             }
-            $f .= " $key";
-            $fields[] = $f;
+            $f .= " `" . esc_sql($key) . "`";
+            $select_fields[] = $f;
         }
-        $q .= implode(",",$fields)." FROM ".$this->tables;
-        $q .= " LIMIT 0";
-        $result = mysql_query($q);
-        if ($result) {
+        $q .= implode(",",$select_fields)." FROM ".$this->tables." LIMIT 0";
+        $wpdb->get_results($q);
+
+        $col_names = $wpdb->get_col_info('name');
+        $col_types = $wpdb->get_col_info('type');
+        if (is_array($col_names)) {
             $sql_types = array(
-                               "number" => "INT|FLOAT|DOUBLE|REAL|DECIMAL|NUMERIC|BIT",
-                               "boolean" => "BOOL",
-                               "date" => '^DATE$',
-                               "timeofday" => '^TIME$',
-                               "datetime" => '^DATETIME|TIMESTAMP$',
-                               );
-            $ncol = mysql_num_fields($result);
-            for ($i=0; $i < $ncol; $i++) {
-                $fname = mysql_field_name($result, $i);
+                "number"    => "INT|FLOAT|DOUBLE|REAL|DECIMAL|NUMERIC|BIT|LONG|SHORT|NEWDECIMAL",
+                "boolean"   => "BOOL|TINY",
+                "date"      => '^DATE$',
+                "timeofday" => '^TIME$',
+                "datetime"  => '^DATETIME|TIMESTAMP$',
+            );
+            foreach ($col_names as $i => $fname) {
                 if (!isset($this->fields[$fname]['type'])) {
-                    $ftype = mysql_field_type($result, $i);
+                    $ftype = isset($col_types[$i]) ? (string)$col_types[$i] : '';
                     $type = 'string';
                     foreach ($sql_types as $t => $pat) {
                         if (preg_match("/$pat/i", $ftype)) {
@@ -1086,8 +1085,8 @@ class mysql_vistable extends vistable {
                 case OPERATOR:
                     switch ($v) {
                         case "matches":
-                            $e0 = $this->write_expr($q[0]);
-                            $e1 = $this->write_expr($q[1]);
+                            $e0 = $this->write_expr($q);
+                            $e1 = $this->write_expr($q);
                             return "$e0 REGEXP $e1";
                         case "contains":
                             $r = $this->write_func("LOCATE", $q, TRUE);
@@ -1098,22 +1097,23 @@ class mysql_vistable extends vistable {
                             $r .= "=1";
                             return $r;
                         case "ends_with":
-                            $e0 = $this->write_expr($q[0]);
-                            $e1 = $this->write_expr($q[1]);
+                            $e0 = $this->write_expr($q);
+                            $e1 = $this->write_expr($q);
                             return "RIGHT($e0,LENGTH($e1))=$e1";
                     }
+                    break;
                 case FUNCT:
                     switch ($v) {
                         case 'timeofday':
                             return $this->write_func("time", $q);
                         case 'datetime':
-                            return "(".$this->write_expr($q[0]).")";
+                            return "(".$this->write_expr($q).")";
                         case 'date':
                         case 'todate':
                             return $this->write_func("date", $q);
                         case 'now':
                             if ($this->gmt_offset) {
-                                return "(now()+INTERVAL "+$this->gmt_offset+" SECOND)";
+                                return "(now()+INTERVAL " . intval($this->gmt_offset) . " SECOND)";
                             }
                             break;
                     }
@@ -1139,6 +1139,7 @@ class mysql_vistable extends vistable {
 
     private function vis_query2sql_query($query, &$cols)
     {
+        global $wpdb;
         $fields = array();
         $cols = array();
         $order = array();
@@ -1147,7 +1148,7 @@ class mysql_vistable extends vistable {
             $as = $this->sql_expr($value, 0);
             $type = isset($value['type']) ? $value['type'] : 'string';
             if ($f != $as) {
-                $f .= " AS `$as`";
+                $f .= " AS `" . esc_sql($as) . "`";
             }
             $label = isset($value['label']) ? $value['label'] : $as;
             $fields[$as] = $f;
@@ -1164,7 +1165,8 @@ class mysql_vistable extends vistable {
         if (isset($this->params['sortcol']) &&
             isset($fields[$this->params['sortcol']]))
         {
-            $order[] = "`".$this->params['sortcol']."` ".(!strcasecmp($this->params['sortdir'], 'desc') ? 'desc' : 'asc');
+            $dir = !strcasecmp($this->params['sortdir'] ?? '', 'desc') ? 'desc' : 'asc';
+            $order[] = "`" . esc_sql($this->params['sortcol']) . "` " . $dir;
         }
 
         if (isset($query['order'])) {
@@ -1174,7 +1176,7 @@ class mysql_vistable extends vistable {
                 if (!isset($fields[$as])) {
                     $o = $this->sql_expr($value,1);
                 } else {
-                    $o = "`$as`";
+                    $o = "`" . esc_sql($as) . "`";
                 }
                 $order[] = "$o $dir";
             }
@@ -1193,11 +1195,11 @@ class mysql_vistable extends vistable {
 
         if ($query['group']) {
             $q .= " GROUP BY ";
-            $fields = array();
+            $gfields = array();
             foreach ($query['group'] as $value) {
-                $fields[] = $this->sql_expr($value, 1);
+                $gfields[] = $this->sql_expr($value, 1);
             }
-            $q .= implode(",", $fields);
+            $q .= implode(",", $gfields);
         }
         if ($query['having']) {
             $q .= " HAVING ".$this->sql_expr($query['having'], 1);
@@ -1211,12 +1213,12 @@ class mysql_vistable extends vistable {
             } else {
                 $t .= $q;
             }
-            $data = mysql_query($t);
-            if (!$data || !($t = mysql_fetch_row($data))) {
-                $this->error("internal_error", "query_failed", "query `$t' failed:".mysql_error());
+            $count_val = $wpdb->get_var($t);
+            if ($count_val === NULL && $wpdb->last_error) {
+                $this->error("internal_error", "query_failed", "query `$t' failed:" . $wpdb->last_error);
                 return FALSE;
             }
-            $total = (int)$t[0];
+            $total = (int)$count_val;
         }
         $this->setup_rownums($query, $total);
 
@@ -1227,8 +1229,8 @@ class mysql_vistable extends vistable {
         $q = $select . $q;
 
         if ($this->num_rows >= 0 || $this->first_row > 0) {
-            $o = $this->first_row;
-            $l = $this->num_rows >= 0 ? $this->num_rows : 1000000000;
+            $o = intval($this->first_row);
+            $l = $this->num_rows >= 0 ? intval($this->num_rows) : 1000000000;
             $q .= " LIMIT $o,$l";
         }
 
@@ -1240,7 +1242,8 @@ class mysql_vistable extends vistable {
 
     protected function fetch_table($query)
     {
-        $use_query = isset($query['pivot']) || $this->params['nosql'];
+        global $wpdb;
+        $use_query = isset($query['pivot']) || !empty($this->params['nosql']);
         if ($use_query) {
             $q = "SELECT";
             $fields = array();
@@ -1249,7 +1252,7 @@ class mysql_vistable extends vistable {
                 if (isset($value["sql_field"])) {
                     $f .= " {$value["sql_field"]} AS";
                 }
-                $f .= " $key";
+                $f .= " `" . esc_sql($key) . "`";
                 $fields[] = $f;
             }
             $q .= implode(",",$fields)." FROM ".$this->tables;
@@ -1261,16 +1264,11 @@ class mysql_vistable extends vistable {
             if ($q === FALSE) return FALSE;
         }
 
-        $data = mysql_query($q);
+        $rows = $wpdb->get_results($q, ARRAY_A);
 
-        if (!$data) {
-            $this->error("internal_error", "query failed", "query `$q' failed:".mysql_error());
+        if ($wpdb->last_error) {
+            $this->error("internal_error", "query failed", "query `$q' failed:" . $wpdb->last_error);
             return FALSE;
-        }
-
-        $rows = array();
-        while ($row = mysql_fetch_assoc($data)) {
-            $rows[] = $row;
         }
 
         if ($use_query) {

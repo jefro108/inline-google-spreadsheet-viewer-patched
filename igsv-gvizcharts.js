@@ -1,11 +1,26 @@
-// Google Visualizations
-google.load('visualization', '1.0', {
+/**
+ * Inline Google Spreadsheet Viewer's Google Chart API integrations.
+ *
+ * @file Loads and draws Google Chart API visualizations.
+ * @license GPL-3.0
+ * @author Meitar Moscovitz <meitarm+wordpress@gmail.com>
+ * @copyright Copyright 2017 by Meitar "maymay" Moscovitz
+ */
+
+(function () { // start immediately-invoked function expression (IIFE)
+
+google.charts.load('current', {
     'packages' : [
         'corechart',
-        'gauge'
+        'annotatedtimeline',
+        'annotationchart',
+        'gauge',
+        'geochart',
+        'timeline'
     ]
 });
-jQuery(document).ready(function () {
+
+google.charts.setOnLoadCallback(function () {
     jQuery('.igsv-chart').each(function () {
         var chart_id = jQuery(this).attr('id'),
             query = new google.visualization.Query(jQuery(this).data('datasource-href')),
@@ -14,13 +29,14 @@ jQuery(document).ready(function () {
         // Special-case chart options.
         options.title = jQuery(this).attr('title');
         delete options.type; // handled elsewhere
-        for (x in options) {
+        for (var x in options) {
+            if (!Object.prototype.hasOwnProperty.call(options, x)) continue;
             switch (x) {
                 case 'colors':
-                    options.colors = jQuery(this).data('chart-colors').split(' ');
+                    options.colors = String(jQuery(this).data('chart-colors')).split(' ');
                 break;
                 case 'dimensions':
-                    options.is3D = (3) ? true : false;
+                    options.is3D = (Number(options.dimensions) === 3) ? true : false;
                     delete options.dimensions;
                 break;
             }
@@ -31,46 +47,58 @@ jQuery(document).ready(function () {
                 return; // bail, let Google handle displaying errors
             }
             var data = response.getDataTable(),
+                chart_el = document.getElementById(chart_id),
                 chart;
-            switch (jQuery('#' + chart_id).data('chart-type')) {
-                case 'Area':
-                    chart = new google.visualization.AreaChart(document.getElementById(chart_id));
+            switch (jQuery('#' + chart_id).data('chart-type').toLowerCase()) {
+                case 'annotatedtimeline':
+                    chart = new google.visualization.AnnotatedTimeLine(chart_el);
                     break;
-                case 'Bar':
-                    chart = new google.visualization.BarChart(document.getElementById(chart_id));
+                case 'annotation':
+                    chart = new google.visualization.AnnotationChart(chart_el);
                     break;
-                case 'Bubble':
-                    chart = new google.visualization.BubbleChart(document.getElementById(chart_id));
+                case 'area':
+                    chart = new google.visualization.AreaChart(chart_el);
                     break;
-                case 'Candlestick':
-                    chart = new google.visualization.CandlestickChart(document.getElementById(chart_id));
+                case 'bar':
+                    chart = new google.visualization.BarChart(chart_el);
                     break;
-                case 'Column':
+                case 'bubble':
+                    chart = new google.visualization.BubbleChart(chart_el);
+                    break;
+                case 'candlestick':
+                    chart = new google.visualization.CandlestickChart(chart_el);
+                    break;
+                case 'column':
                 default:
-                    chart = new google.visualization.ColumnChart(document.getElementById(chart_id));
+                    chart = new google.visualization.ColumnChart(chart_el);
                     break;
-                case 'Combo':
-                    chart = new google.visualization.ComboChart(document.getElementById(chart_id));
+                case 'combo':
+                    chart = new google.visualization.ComboChart(chart_el);
                     break;
-                case 'Gauge':
-                    chart = new google.visualization.Gauge(document.getElementById(chart_id));
+                case 'gauge':
+                    chart = new google.visualization.Gauge(chart_el);
                     break;
-                case 'Histogram':
-                    chart = new google.visualization.Histogram(document.getElementById(chart_id));
+                case 'geo':
+                    chart = new google.visualization.GeoChart(chart_el);
                     break;
-                case 'Line':
-                    chart = new google.visualization.LineChart(document.getElementById(chart_id));
+                case 'histogram':
+                    chart = new google.visualization.Histogram(chart_el);
                     break;
-                case 'Pie':
-                    chart = new google.visualization.PieChart(document.getElementById(chart_id));
+                case 'line':
+                    chart = new google.visualization.LineChart(chart_el);
                     break;
-                case 'Scatter':
-                    chart = new google.visualization.ScatterChart(document.getElementById(chart_id));
+                case 'pie':
+                    chart = new google.visualization.PieChart(chart_el);
                     break;
-                case 'Stepped':
-                case 'SteppedArea':
-                case 'Steppedarea':
-                    chart = new google.visualization.SteppedAreaChart(document.getElementById(chart_id));
+                case 'scatter':
+                    chart = new google.visualization.ScatterChart(chart_el);
+                    break;
+                case 'stepped':
+                case 'steppedarea':
+                    chart = new google.visualization.SteppedAreaChart(chart_el);
+                    break;
+                case 'timeline':
+                    chart = new google.visualization.Timeline(chart_el);
                     break;
             }
             chart.draw(data, options);
@@ -79,7 +107,7 @@ jQuery(document).ready(function () {
         // Chart helpers.
         function stripPrefixInKeys (prefix, obj) {
             var new_obj = {};
-            for (x in obj) {
+            for (var x in obj) {
                 if (0 === x.indexOf(prefix)) {
                     new_obj[x.slice(prefix.length)] = obj[x];
                 } else {
@@ -90,10 +118,12 @@ jQuery(document).ready(function () {
         }
         function lowerFirstCharInKeys (obj) {
             var new_obj = {};
-            for (x in obj) {
+            for (var x in obj) {
                 new_obj[x.charAt(0).toLowerCase() + x.slice(1)] = obj[x];
             }
             return new_obj;
         }
     });
 });
+
+})(); // end IIFE
