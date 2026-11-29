@@ -1,14 +1,13 @@
 === Inline Google Spreadsheet Viewer ===
-Contributors: meitar
-Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=TJLPJYXHSRBEE&lc=US&item_name=Inline%20Google%20Spreadsheet%20Viewer&item_number=Inline%20Google%20Spreadsheet%20Viewer&currency_code=USD&bn=PP%2dDonationsBF%3abtn_donate_SM%2egif%3aNonHosted
+Contributors: meitar, jefro108
 Tags: Google Docs, Google, Spreadsheet, Google Apps Script, Web Apps, shortcode, Chart, data, visualization, infographics, embed, live preview, infoviz, tables, datatables, csv
 Requires at least: 4.0
-Tested up to: 5.4
-Stable tag: 0.13.2
+Tested up to: 7.1.5
+Stable tag: 0.14
 License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Embeds public Google Spreadsheets, Apps Scripts, or CSV files in WordPress posts or pages as HTML tables or interactive charts, and more.
+Security and PHP 8+ compatibility patches generated with AI assistance and tested in WordPress. Retrieves data from a public Google Spreadsheet, Apps Script or CSV file and displays it as an HTML table or interactive chart.
 
 == Description ==
 
@@ -302,6 +301,19 @@ See the [Other Notes](https://wordpress.org/plugins/inline-google-spreadsheet-vi
 6. This screenshot shows an example of what the previous screenshot might output with a given spreadsheet that contains data for the Aliens, Ninjas, Pirates, and Robots teams, and their player's respective points.
 
 == Change log ==
+
+= 0.14 =
+
+* Security and PHP 8+ compatibility patches generated with AI assistance and tested in WordPress.
+* Security: Replaced the static database-stored nonce in `maybeFetchGvizDataSource()` with standard WordPress session-bound nonces (`wp_create_nonce` / `wp_verify_nonce`), added a strict domain allowlist (`docs.google.com`, `spreadsheets.google.com`, `script.google.com`), and switched to `wp_safe_remote_get()` to prevent SSRF.
+* Security: Validated the `responseHandler` JSONP callback parameter against a strict identifier regex and escaped HTML diagnostic messages in `html_diagnostic()` (`lib/vistable.php`) to prevent reflected XSS.
+* Security: Escaped dynamic `chart_*` HTML `data-` attributes with `esc_attr()` and sanitized shortcode inner content with `wp_kses_post()` (`inline-gdocs-viewer.php`) to prevent stored XSS.
+* Security: Replaced `serialize()` / `unserialize()` in transient caching with `wp_json_encode()` / `json_decode()`.
+* Security: Disabled external `mysql://` DSN connection strings in `getSqlOutput()`, restricting SQL queries to the local WordPress database (`wpdb`) when explicitly enabled.
+* Security: Enforced `https://` on all external CDN scripts and migrated from the legacy `google.com/jsapi` loader to `https://www.gstatic.com/charts/loader.js`.
+* PHP 8.1+ Compatibility: Replaced deprecated/removed `gmstrftime()` calls with `gmdate()`, fixed a string concatenation `+` operator `TypeError`, and corrected a missing `$` prefix on `$min_int` (`lib/visformat.php`).
+* PHP 8.1+ Compatibility: Replaced broken procedural `mysqli_query()` and `mysqli_real_escape_string()` calls with WordPress `$wpdb` methods (`lib/vistable.php`).
+
 
 = 0.13.2 =
 
