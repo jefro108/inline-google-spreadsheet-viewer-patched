@@ -7,7 +7,7 @@
  * * Plugin Name: Inline Google Spreadsheet Viewer (Patched)
  * * Plugin URI: https://github.com/jefro108/inline-google-spreadsheet-viewer-patched
  * * Description: Security and PHP 8+ compatibility patches generated with AI assistance and tested in WordPress. Retrieves data from a public Google Spreadsheet or CSV file and displays it as an HTML table or interactive chart.
- * * Version: 0.14.2
+ * * Version: 0.15
  * * Author: Meitar Moscovitz <meitarm+wordpress@gmail.com> (Maintained by jefro108)
  * * Text Domain: inline-gdocs-viewer
  * * Domain Path: /languages
@@ -184,96 +184,116 @@ class InlineGoogleSpreadsheetViewerPlugin {
         );
     }
 
-    /**
+	/**
      * @see https://developer.wordpress.org/reference/hooks/wp_enqueue_scripts/
      */
     public static function addFrontEndScripts () {
-        $dt_cdn = 'https://' . 'cdn.datatables.net';
-        $cf_cdn = 'https://' . 'cdnjs.cloudflare.com' . '/ajax/libs';
+        global $post;
+        if ( ! is_singular() || ! is_a( $post, 'WP_Post' ) || ! has_shortcode( $post->post_content, self::shortcode ) ) {
+            return;
+        }
 
-        $styles = array(
-            'jquery-datatables' => array(
-                'src' => $dt_cdn . '/1.10.20/css/jquery.dataTables.min.css'
-            ),
-            'datatables-buttons' => array(
-                'src' => $dt_cdn . '/buttons/1.6.1/css/buttons.dataTables.min.css'
-            ),
-            'datatables-select' => array(
-                'src' => $dt_cdn . '/select/1.3.1/css/select.dataTables.min.css'
-            ),
-            'datatables-fixedheader' => array(
-                'src' => $dt_cdn . '/fixedheader/3.1.6/css/fixedHeader.dataTables.min.css'
-            ),
-            'datatables-fixedcolumns' => array(
-                'src' => $dt_cdn . '/fixedcolumns/3.3.0/css/fixedColumns.dataTables.min.css'
-            ),
-            'datatables-responsive' => array(
-                'src' => $dt_cdn . '/responsive/2.2.3/css/responsive.dataTables.min.css'
-            )
-        );
+        $needs_datatables = ( false === strpos( $post->post_content, 'no-datatables' ) );
+        $needs_charts     = ( false !== strpos( $post->post_content, 'chart=' ) );
 
-        $scripts = array(
-            'jquery-datatables' => array(
-                'src' => $dt_cdn . '/1.10.20/js/jquery.dataTables.min.js',
-                'deps' => array( 'jquery' )
-            ),
-            'datatables-buttons' => array(
-                'src' => $dt_cdn . '/buttons/1.6.1/js/dataTables.buttons.min.js',
-                'deps' => array( 'jquery-datatables' )
-            ),
-            'datatables-buttons-colvis' => array(
-                'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.colVis.min.js',
-                'deps' => array( 'datatables-buttons' )
-            ),
-            'datatables-buttons-print' => array(
-                'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.print.min.js',
-                'deps' => array( 'datatables-buttons' )
-            ),
-            'pdfmake' => array(
-                'src' => $cf_cdn . '/pdfmake/0.1.53/pdfmake.min.js',
-                'deps' => array( 'datatables-buttons' )
-            ),
-            'pdfmake-fonts' => array(
-                'src' => $cf_cdn . '/pdfmake/0.1.53/vfs_fonts.js',
-                'deps' => array( 'pdfmake' )
-            ),
-            'jszip' => array(
-                'src' => $cf_cdn . '/jszip/3.1.3/jszip.min.js',
-                'deps' => array( 'datatables-buttons' )
-            ),
-            'datatables-buttons-html5' => array(
-                'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.html5.min.js',
-                'deps' => array( 'datatables-buttons' )
-            ),
-            'datatables-select' => array(
-                'src' => $dt_cdn . '/select/1.3.1/js/dataTables.select.min.js',
-                'deps' => array( 'jquery-datatables' )
-            ),
-            'datatables-fixedheader' => array(
-                'src' => $dt_cdn . '/fixedheader/3.1.6/js/dataTables.fixedHeader.min.js',
-                'deps' => array( 'jquery-datatables' )
-            ),
-            'datatables-fixedcolumns' => array(
-                'src' => $dt_cdn . '/fixedcolumns/3.3.0/js/dataTables.fixedColumns.min.js',
-                'deps' => array( 'jquery-datatables' )
-            ),
-            'datatables-responsive' => array(
-                'src' => $dt_cdn . '/responsive/2.2.3/js/dataTables.responsive.min.js',
-                'deps' => array( 'jquery-datatables' )
-            ),
-            'igsv-datatables' => array(
-                'src' => plugins_url( 'igsv-datatables.js', __FILE__ ),
-                'deps' => array( 'jquery-datatables' )
-            ),
-            'google-gstatic-charts' => array(
-                'src' => 'https://' . 'www.gstatic.com' . '/charts/loader.js'
-            ),
-            'igsv-gvizcharts' => array(
-                'src' => plugins_url( 'igsv-gvizcharts.js', __FILE__ ),
-                'deps' => array( 'google-gstatic-charts', 'jquery' )
-            )
-        );
+        if ( ! $needs_datatables && ! $needs_charts ) {
+            return;
+        }
 
+        $dt_cdn  = 'https://' . 'cdn.datatables.net';
+        $cf_cdn  = 'https://' . 'cdnjs.cloudflare.com' . '/ajax/libs';
+        $styles  = array();
+        $scripts = array();
+
+        if ( $needs_datatables ) {
+            $styles = array_merge( $styles, array(
+                'jquery-datatables' => array(
+                    'src' => $dt_cdn . '/1.10.20/css/jquery.dataTables.min.css'
+                ),
+                'datatables-buttons' => array(
+                    'src' => $dt_cdn . '/buttons/1.6.1/css/buttons.dataTables.min.css'
+                ),
+                'datatables-select' => array(
+                    'src' => $dt_cdn . '/select/1.3.1/css/select.dataTables.min.css'
+                ),
+                'datatables-fixedheader' => array(
+                    'src' => $dt_cdn . '/fixedheader/3.1.6/css/fixedHeader.dataTables.min.css'
+                ),
+                'datatables-fixedcolumns' => array(
+                    'src' => $dt_cdn . '/fixedcolumns/3.3.0/css/fixedColumns.dataTables.min.css'
+                ),
+                'datatables-responsive' => array(
+                    'src' => $dt_cdn . '/responsive/2.2.3/css/responsive.dataTables.min.css'
+                )
+            ) );
+
+            $scripts = array_merge( $scripts, array(
+                'jquery-datatables' => array(
+                    'src' => $dt_cdn . '/1.10.20/js/jquery.dataTables.min.js',
+                    'deps' => array( 'jquery' )
+                ),
+                'datatables-buttons' => array(
+                    'src' => $dt_cdn . '/buttons/1.6.1/js/dataTables.buttons.min.js',
+                    'deps' => array( 'jquery-datatables' )
+                ),
+                'datatables-buttons-colvis' => array(
+                    'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.colVis.min.js',
+                    'deps' => array( 'datatables-buttons' )
+                ),
+                'datatables-buttons-print' => array(
+                    'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.print.min.js',
+                    'deps' => array( 'datatables-buttons' )
+                ),
+                'pdfmake' => array(
+                    'src' => $cf_cdn . '/pdfmake/0.1.53/pdfmake.min.js',
+                    'deps' => array( 'datatables-buttons' )
+                ),
+                'pdfmake-fonts' => array(
+                    'src' => $cf_cdn . '/pdfmake/0.1.53/vfs_fonts.js',
+                    'deps' => array( 'pdfmake' )
+                ),
+                'jszip' => array(
+                    'src' => $cf_cdn . '/jszip/3.1.3/jszip.min.js',
+                    'deps' => array( 'datatables-buttons' )
+                ),
+                'datatables-buttons-html5' => array(
+                    'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.html5.min.js',
+                    'deps' => array( 'datatables-buttons' )
+                ),
+                'datatables-select' => array(
+                    'src' => $dt_cdn . '/select/1.3.1/js/dataTables.select.min.js',
+                    'deps' => array( 'jquery-datatables' )
+                ),
+                'datatables-fixedheader' => array(
+                    'src' => $dt_cdn . '/fixedheader/3.1.6/js/dataTables.fixedHeader.min.js',
+                    'deps' => array( 'jquery-datatables' )
+                ),
+                'datatables-fixedcolumns' => array(
+                    'src' => $dt_cdn . '/fixedcolumns/3.3.0/js/dataTables.fixedColumns.min.js',
+                    'deps' => array( 'jquery-datatables' )
+                ),
+                'datatables-responsive' => array(
+                    'src' => $dt_cdn . '/responsive/2.2.3/js/dataTables.responsive.min.js',
+                    'deps' => array( 'jquery-datatables' )
+                ),
+                'igsv-datatables' => array(
+                    'src' => plugins_url( 'igsv-datatables.js', __FILE__ ),
+                    'deps' => array( 'jquery-datatables' )
+                )
+            ) );
+        }
+
+        if ( $needs_charts ) {
+            $scripts = array_merge( $scripts, array(
+                'google-gstatic-charts' => array(
+                    'src' => 'https://' . 'www.gstatic.com' . '/charts/loader.js'
+                ),
+                'igsv-gvizcharts' => array(
+                    'src' => plugins_url( 'igsv-gvizcharts.js', __FILE__ ),
+                    'deps' => array( 'google-gstatic-charts', 'jquery' )
+                )
+            ) );
+        }
 
         $styles  = apply_filters( self::prefix . 'enqueued_front_end_styles', $styles );
         $scripts = apply_filters( self::prefix . 'enqueued_front_end_scripts', $scripts );
@@ -293,11 +313,11 @@ class InlineGoogleSpreadsheetViewerPlugin {
             );
         }
 
-        if ( wp_script_is( 'igsv-datatables', 'enqueued') )  {
+        if ( wp_script_is( 'igsv-datatables', 'enqueued' ) ) {
             wp_localize_script( 'igsv-datatables', 'igsv_plugin_vars', self::getLocalizedPluginVars() );
         }
     }
-
+    
     /**
      * Deterministically makes a unique transient name.
      *
