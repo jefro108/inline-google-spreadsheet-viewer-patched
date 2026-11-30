@@ -1,0 +1,27 @@
+name: Build Release ZIP
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create clean plugin ZIP
+        run: |
+          mkdir -p build/inline-google-spreadsheet-viewer-patched
+          rsync -av --exclude='.git*' --exclude='build' ./ build/inline-google-spreadsheet-viewer-patched/
+          cd build
+          zip -r ../inline-google-spreadsheet-viewer-patched.zip inline-google-spreadsheet-viewer-patched
+
+      - name: Upload ZIP to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: inline-google-spreadsheet-viewer-patched.zip
