@@ -13,7 +13,7 @@
  * * Domain Path: /languages
  * * GitHub Plugin URI: https://github.com/jefro108/inline-google-spreadsheet-viewer-patched
  * * Primary Branch: master
-
+ * * Update URI: https://github.com/jefro108/inline-google-spreadsheet-viewer-patched
  *
  * @link https://developer.wordpress.org/plugins/the-basics/header-requirements/
  *
@@ -1483,3 +1483,71 @@ esc_html__( 'Inline Google Spreadsheet Viewer is provided as free software, but 
 }
 
 InlineGoogleSpreadsheetViewerPlugin::register();
+
+/**
+ * Native WordPress GitHub Releases self-updater.
+ */
+add_filter( 'update_plugins_github.com', function ( $update, $plugin_data, $plugin_file ) {
+    if ( plugin_basename( __FILE__ ) !== $plugin_file ) {
+        return $update;
+    }
+
+    $response = wp_remote_get(
+        'https://github.com',
+        array(
+            'timeout' => 10,
+            'headers' => array(
+                'Accept'     => 'application/vnd.github+json',
+                'User-Agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url(),
+            ),
+        )
+    );
+
+    if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+        return $update;
+    }
+
+    $release = json_decode( wp_remote_retrieve_body( $response ), true );
+    if ( empty( $release['tag_name'] ) || empty( $release['zipball_url'] ) ) {
+        return $update;
+    }
+
+    $latest_version = ltrim( $release['tag_name'], 'vV' );
+    if ( version_compare( $plugin_data['Version'], $latest_version, '<' ) ) {
+        // Prefer the clean .zip release asset built by GitHub Actions; fall back to zipball_url
+        $package = $release['zipball_url'];
+        if ( ! empty( $release['assets'] ) && is_array( $release['assets'] ) ) {
+            foreach ( $release['assets'] as $asset ) {
+                if ( ! empty( $asset['browser_download_url'] ) && '.zip' === substr( $asset['name'], -4 ) ) {
+                    $package = $asset['browser_download_url'];
+                    break;
+                }
+            }
+        }
+
+        return array(
+            'slug'    => dirname( $plugin_file ),
+            'version' => $latest_version,
+            'url'     => $release['html_url'],
+            'package' => $package,
+        );
+    }
+
+    return $update;
+}, 10, 3 );
+
+// Ensure extracted folder name always matches the currently installed plugin directory
+add_filter( 'upgrader_source_selection', function ( $source, $remote_source, $upgrader, $hook_extra ) {
+    if ( empty( $hook_extra['plugin'] ) || plugin_basename( __FILE__ ) !== $hook_extra['plugin'] ) {
+        return $source;
+    }
+
+    global $wp_filesystem;
+    $target_dir = trailingslashit( $remote_source ) . dirname( plugin_basename( __FILE__ ) );
+    if ( $source !== $target_dir && $wp_filesystem->move( $source, $target_dir ) ) {
+        return $target_dir;
+    }
+
+    return $source;
+}, 10, 4 );
+
