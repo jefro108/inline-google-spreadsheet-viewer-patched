@@ -7,7 +7,7 @@
  * * Plugin Name: Inline Google Spreadsheet Viewer (Patched)
  * * Plugin URI: https://github.com/jefro108/inline-google-spreadsheet-viewer-patched
  * * Description: Security and PHP 8+ compatibility patches generated with AI assistance and tested in WordPress. Retrieves data from a public Google Spreadsheet or CSV file and displays it as an HTML table or interactive chart.
- * * Version: 0.14
+ * * Version: 0.14.1
  * * Author: Meitar Moscovitz <meitarm+wordpress@gmail.com> (Maintained by jefro108)
  * * Text Domain: inline-gdocs-viewer
  * * Domain Path: /languages
