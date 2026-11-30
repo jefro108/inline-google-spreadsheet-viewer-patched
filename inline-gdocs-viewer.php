@@ -11,6 +11,9 @@
  * * Author: Meitar Moscovitz <meitarm+wordpress@gmail.com> (Maintained by jefro108)
  * * Text Domain: inline-gdocs-viewer
  * * Domain Path: /languages
+ * * GitHub Plugin URI: https://github.com/jefro108/inline-google-spreadsheet-viewer-patched
+ * * Primary Branch: master
+
  *
  * @link https://developer.wordpress.org/plugins/the-basics/header-requirements/
  *
