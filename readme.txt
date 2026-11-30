@@ -3,7 +3,7 @@ Contributors: meitar, jefro108
 Tags: Google Docs, Google, Spreadsheet, Google Apps Script, Web Apps, shortcode, Chart, data, visualization, infographics, embed, live preview, infoviz, tables, datatables, csv
 Requires at least: 4.0
 Tested up to: 7.1.5
-Stable tag: 0.14.1
+Stable tag: 0.14.2
 License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -301,6 +301,13 @@ See the [Other Notes](https://wordpress.org/plugins/inline-google-spreadsheet-vi
 6. This screenshot shows an example of what the previous screenshot might output with a given spreadsheet that contains data for the Aliens, Ninjas, Pirates, and Robots teams, and their player's respective points.
 
 == Change log ==
+
+= 0.14.2 =
+
+* Bugfix: Restored full GitHub Releases API endpoint URL in the native WordPress self-updater (`update_plugins_github.com`).
+* Bugfix: Restored full subdomain strings (`docs.google.com`, `spreadsheets.google.com`, `script.google.com`) in the GViz proxy host allowlist.
+* Bugfix: Restored full asset paths for DataTables, PDFMake, JSZip, and Google Charts (`gstatic.com/charts/loader.js`) in `addFrontEndScripts()`.
+
 
 = 0.14.1 =
 

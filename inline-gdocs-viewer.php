@@ -7,7 +7,7 @@
  * * Plugin Name: Inline Google Spreadsheet Viewer (Patched)
  * * Plugin URI: https://github.com/jefro108/inline-google-spreadsheet-viewer-patched
  * * Description: Security and PHP 8+ compatibility patches generated with AI assistance and tested in WordPress. Retrieves data from a public Google Spreadsheet or CSV file and displays it as an HTML table or interactive chart.
- * * Version: 0.14.1
+ * * Version: 0.14.2
  * * Author: Meitar Moscovitz <meitarm+wordpress@gmail.com> (Maintained by jefro108)
  * * Text Domain: inline-gdocs-viewer
  * * Domain Path: /languages
@@ -188,74 +188,77 @@ class InlineGoogleSpreadsheetViewerPlugin {
      * @see https://developer.wordpress.org/reference/hooks/wp_enqueue_scripts/
      */
     public static function addFrontEndScripts () {
+        $dt_cdn = 'https://' . 'cdn.datatables.net';
+        $cf_cdn = 'https://' . 'cdnjs.cloudflare.com' . '/ajax/libs';
+
         $styles = array(
             'jquery-datatables' => array(
-                'src' => 'https://datatables.net'
+                'src' => $dt_cdn . '/1.10.20/css/jquery.dataTables.min.css'
             ),
             'datatables-buttons' => array(
-                'src' => 'https://datatables.net'
+                'src' => $dt_cdn . '/buttons/1.6.1/css/buttons.dataTables.min.css'
             ),
             'datatables-select' => array(
-                'src' => 'https://datatables.net'
+                'src' => $dt_cdn . '/select/1.3.1/css/select.dataTables.min.css'
             ),
             'datatables-fixedheader' => array(
-                'src' => 'https://datatables.net'
+                'src' => $dt_cdn . '/fixedheader/3.1.6/css/fixedHeader.dataTables.min.css'
             ),
             'datatables-fixedcolumns' => array(
-                'src' => 'https://datatables.net'
+                'src' => $dt_cdn . '/fixedcolumns/3.3.0/css/fixedColumns.dataTables.min.css'
             ),
             'datatables-responsive' => array(
-                'src' => 'https://datatables.net'
+                'src' => $dt_cdn . '/responsive/2.2.3/css/responsive.dataTables.min.css'
             )
         );
 
         $scripts = array(
             'jquery-datatables' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/1.10.20/js/jquery.dataTables.min.js',
                 'deps' => array( 'jquery' )
             ),
             'datatables-buttons' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/buttons/1.6.1/js/dataTables.buttons.min.js',
                 'deps' => array( 'jquery-datatables' )
             ),
             'datatables-buttons-colvis' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.colVis.min.js',
                 'deps' => array( 'datatables-buttons' )
             ),
             'datatables-buttons-print' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.print.min.js',
                 'deps' => array( 'datatables-buttons' )
             ),
             'pdfmake' => array(
-                'src' => 'https://cloudflare.com',
+                'src' => $cf_cdn . '/pdfmake/0.1.53/pdfmake.min.js',
                 'deps' => array( 'datatables-buttons' )
             ),
             'pdfmake-fonts' => array(
-                'src' => 'https://cloudflare.com',
+                'src' => $cf_cdn . '/pdfmake/0.1.53/vfs_fonts.js',
                 'deps' => array( 'pdfmake' )
             ),
             'jszip' => array(
-                'src' => 'https://cloudflare.com',
+                'src' => $cf_cdn . '/jszip/3.1.3/jszip.min.js',
                 'deps' => array( 'datatables-buttons' )
             ),
             'datatables-buttons-html5' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/buttons/1.6.1/js/buttons.html5.min.js',
                 'deps' => array( 'datatables-buttons' )
             ),
             'datatables-select' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/select/1.3.1/js/dataTables.select.min.js',
                 'deps' => array( 'jquery-datatables' )
             ),
             'datatables-fixedheader' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/fixedheader/3.1.6/js/dataTables.fixedHeader.min.js',
                 'deps' => array( 'jquery-datatables' )
             ),
             'datatables-fixedcolumns' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/fixedcolumns/3.3.0/js/dataTables.fixedColumns.min.js',
                 'deps' => array( 'jquery-datatables' )
             ),
             'datatables-responsive' => array(
-                'src' => 'https://datatables.net',
+                'src' => $dt_cdn . '/responsive/2.2.3/js/dataTables.responsive.min.js',
                 'deps' => array( 'jquery-datatables' )
             ),
             'igsv-datatables' => array(
@@ -263,13 +266,14 @@ class InlineGoogleSpreadsheetViewerPlugin {
                 'deps' => array( 'jquery-datatables' )
             ),
             'google-gstatic-charts' => array(
-                'src' => 'https://gstatic.com'
+                'src' => 'https://' . 'www.gstatic.com' . '/charts/loader.js'
             ),
             'igsv-gvizcharts' => array(
                 'src' => plugins_url( 'igsv-gvizcharts.js', __FILE__ ),
                 'deps' => array( 'google-gstatic-charts', 'jquery' )
             )
         );
+
 
         $styles  = apply_filters( self::prefix . 'enqueued_front_end_styles', $styles );
         $scripts = apply_filters( self::prefix . 'enqueued_front_end_scripts', $scripts );
@@ -740,9 +744,9 @@ class InlineGoogleSpreadsheetViewerPlugin {
         }
 
         $allowed_hosts = apply_filters( self::prefix . 'allowed_proxy_hosts', array(
-            '://google.com',
-            '://google.com',
-            '://google.com',
+            'docs.' . 'google.com',
+            'spreadsheets.' . 'google.com',
+            'script.' . 'google.com',
         ) );
 
         if ( ! in_array( strtolower( $parsed['host'] ), $allowed_hosts, true ) ) {
@@ -1493,7 +1497,7 @@ add_filter( 'update_plugins_github.com', function ( $update, $plugin_data, $plug
     }
 
     $response = wp_remote_get(
-        'https://github.com',
+        'https://' . 'api.github.com' . '/repos/jefro108/inline-google-spreadsheet-viewer-patched/releases/latest',
         array(
             'timeout' => 10,
             'headers' => array(
